@@ -268,6 +268,20 @@ div.face.q{background:#2c2e33;display:grid;place-items:center;font:400 30px var(
 @keyframes mrain{to{background-position:-30px 60px}}
 
 @media (max-width:640px){
+  /* v0.10: the top of an upright phone, in two tidy columns — clock, date, stars | cash, level and tasks — then energy.
+     (Before: cash in the middle, the level chip and Tugas floating under it, the stars alone at the right.) Not at the counter: it has its own bar. */
+  #app .screen:not(.svc)>.hud{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"time right" "rep right" "en en";gap:1px 12px;align-items:start}
+  #app .screen:not(.svc)>.hud .h-time{grid-area:time;min-width:0} #app .screen:not(.svc)>.hud .h-rep{grid-area:rep;margin-top:3px} #app .screen:not(.svc)>.hud .h-rep .h-cap{display:none}
+  #app .screen:not(.svc)>.hud .h-en{grid-area:en;margin-top:6px;min-width:0} #app .screen:not(.svc)>.hud .h-right{grid-area:right;margin:0;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;align-self:stretch}
+  #app .screen:not(.svc)>.hud .h-lvl{margin-top:4px}
+  body #toasts{top:calc(var(--u)*10.7)} html body.tut #toasts{top:calc(var(--u)*10.7 + 64px)}   /* under the energy bar, which is one line lower now */
+  /* the kitchen's strip: the forecast and the pan switch on one line, the facts on the next; "Masak menu kemarin" is a line of its own */
+  #app .kit .fc{display:block;position:relative;padding:8px 10px}
+  #app .kit .fc-h{margin:0;min-height:32px;display:flex;align-items:center;flex-wrap:wrap;gap:0 6px;padding-right:136px;white-space:normal}
+  #app .kit .fc-r{display:flex;flex-wrap:wrap;gap:1px 14px;overflow:visible;margin-top:5px}
+  #app .kit .fc-r .seg.tk{position:absolute;right:8px;top:8px;margin:0}
+  #app .kit .fc-i.st{padding:0;flex:none;gap:5px} #app .kit .fc-i b{font-size:15px} #app .kit .fc-i small{font-size:10.5px}
+  #app .kit .seg.filt{flex-wrap:wrap;gap:6px} #app .kit .seg.filt .fs{flex:1 1 100%} #app .kit .seg.filt>.seg-b.set{flex:1 1 100%;margin:0;min-height:38px}
   /* v0.10: drinks are one row that scrolls sideways; what the customer ordered is first in it */
   #app .svc .trays .grp.dk{display:block;grid-column:1/-1;min-width:0} #app .svc .trays .grp.dk>.cat{display:block;font:700 10px/1 var(--lab);letter-spacing:.05em;color:var(--y);text-transform:uppercase;margin:-10px 0 3px 1px} #app .svc .trays .grp.dk .tcat{display:none}
   #app .svc .trays .grp.dk .gt{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px} #app .svc .trays .grp.dk .gt::-webkit-scrollbar{display:none}
@@ -1240,6 +1254,9 @@ button.news.moved{display:block;width:100%;text-align:left;color:#ffe9a3;border:
 .row.r3>.pill small{font:600 10px var(--body);opacity:.8;color:inherit;line-height:1.1}
 .sc-go{color:var(--dim);font-size:13px;padding:0 4px} .sc-more .sc-l .pill.y{min-height:36px;padding:5px 12px 4px}
 .news.pcs .pill{min-height:32px;padding:4px 12px} .news.pcs .pill+.pill{margin-left:6px}
+/* v0.10: the kitchen's filter — the chips scroll, the "Masak menu kemarin" button never does (it used to be cut at the edge) */
+.kit .seg.filt{overflow:visible} .kit .seg.filt .fs{display:flex;gap:5px;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none} .kit .seg.filt .fs::-webkit-scrollbar{display:none}
+.kit .seg.filt>.seg-b.set{flex:none;margin-left:auto}
 </style>
 </head>
 <body>
@@ -4323,7 +4340,7 @@ App.startDay = function (fromLoad) {
       if (App.perk('jaringan')) cat.pay = Engine.round(cat.pay * 1.15, 1000);
       if (App.season(s.day + 1).ramadan) { cat.client = Engine.pick(s, DATA.CLIENTS_BUKBER); cat.deadline = 17 * 60 + 15; cat.pay = Engine.round(cat.pay * 1.15, 1000); }
       pending.push({ title: 'Tawaran katering', html: '<p><b>' + App.esc(cat.client) + '</b> memesan <b>' + cat.n + ' nasi kotak</b> untuk <b>besok</b>, diambil pukul ' + Engine.clock(cat.deadline) + '.</p><p>Isi: ' + App.cateringNeedText(cat) + '.<br>Bayaran: <b class="good">' + App.rp(cat.pay) + '</b></p><p class="dim">Masak semuanya sebelum jam ambil. Gagal = reputasi turun.</p>', stack: true,
-        buttons: [{ label: 'Terima pesanan', fn: function () { s.cateringNext = cat; App.toast('Katering besok dicatat. Belanja bahan sore ini!', 'good'); App.save(); App.render(); } }, { label: 'Tolak, fokus pelanggan biasa', cls: 'd' }] });
+        buttons: [{ label: 'Terima pesanan', fn: function () { s.cateringNext = cat; App.save(); App.render(); App.cateringCard(cat, 'Besok. Belanja bahannya sore ini'); } }, { label: 'Tolak, fokus pelanggan biasa', cls: 'd' }] });
       return;
     }
     if (ev.price) Object.keys(ev.price).forEach(function (k) { s.priceEvents.push({ ing: k, mult: ev.price[k], until: s.day + (ev.days || 1) - 1 }); });
@@ -4735,8 +4752,8 @@ App.viewKitchen = function () {
   var cats = DATA.CATS.concat([['sambal', 'Sambal']]).filter(function (c) { return s.recipes.some(function (id) { var d = DATA.dishById[id]; return d.cat === c[0] && d.batch; }); });
   var inMenu = kc === 'menu' ? App.kitMenuIds() : null, f = pagi ? App.forecast() : null;
   var again = pagi && s.day >= 2 && s.lastCooked && Object.keys(App.restockPlan()).some(function (id) { var d = DATA.dishById[id]; return d && d.batch && !(s.dishes[id] && s.dishes[id].q > 0); });
-  html += '<div class="seg filt">' + (def === 'menu' ? [['menu', 'Menu kemarin']] : []).concat([['all', 'Semua']]).concat(cats.map(function (c) { return [c[0], c[1]]; })).map(function (c) { return '<button class="seg-b' + (kc === c[0] ? ' on' : '') + '" data-act="kit.cat" data-arg="' + c[0] + '">' + c[1] + '</button>'; }).join('') +
-    (again ? '<button class="seg-b set" data-act="kit.again">Masak menu kemarin</button>' : '') + '</div>';
+  html += '<div class="seg filt"><div class="fs">' + (def === 'menu' ? [['menu', 'Menu kemarin']] : []).concat([['all', 'Semua']]).concat(cats.map(function (c) { return [c[0], c[1]]; })).map(function (c) { return '<button class="seg-b' + (kc === c[0] ? ' on' : '') + '" data-act="kit.cat" data-arg="' + c[0] + '">' + c[1] + '</button>'; }).join('') +
+    '</div>' + (again ? '<button class="seg-b set" data-act="kit.again">Masak menu kemarin</button>' : '') + '</div>';   // .fs = the chips, which scroll; the button stays whole
   cats.forEach(function (c) {
     if (kc !== 'all' && kc !== 'menu' && kc !== c[0]) return;
     var list = s.recipes.map(function (id) { return DATA.dishById[id]; }).filter(function (d) { return d.cat === c[0] && d.batch && (!inMenu || inMenu[d.id]); });
@@ -5117,6 +5134,7 @@ App.svcTick = function () {
   if (App.hasStaff('deni') && App.duty('deni') !== 'belanja' && s.clock < t.closeAt) { v.deliveryCd--; if (v.deliveryCd <= 0) { App.deliveryOrder(); v.deliveryCd = Engine.randInt(s, 40, 70); } }
   // catering deadline
   if (s.catering && !t.cateringDone && s.clock >= s.catering.deadline) App.cateringResolve(true);
+  else if (s.catering && !t.cateringDone && !t.catAsk && s.clock >= s.catering.deadline - 60) App.cateringAsk();
   // the orange cat
   if (!v.catDone && !t.titip && !App.hasDecor('kucing') && s.clock % 60 === 0 && hour >= 10 && hour <= 15 && s.dishes.ayam_goreng && s.dishes.ayam_goreng.q > 0 && Engine.chance(s, 0.2) && App.svcCalm(true)) { v.catDone = true; App.catEvent(); }
   // closing time
@@ -5389,15 +5407,38 @@ App.cateringResolve = function (atDeadline) {
     Object.keys(c.need).forEach(function (k) { s.dishes[k].q -= c.need[k]; t.sold[k] = (t.sold[k] || 0) + c.need[k]; });
     App.earn(c.pay, 'Katering ' + c.client); t.revenue += c.pay; s.stats.earned += c.pay; s.stats.catering++;
     Engine.applyRep(s.rep, { layanan: 3, populer: 2 }); t.cateringDone = true; s.catering = null;
-    App.toast('Katering diserahkan! +' + App.rp(c.pay), 'good'); App.feed('Katering ' + App.esc(c.client) + ' beres: +' + App.rp(c.pay)); App.sfx('level'); App.addXp(40);
+    App.feed('Katering ' + App.esc(c.client) + ' beres: +' + App.rp(c.pay)); App.sfx('level');
+    // v0.10 (owner): the yellow button must not just vanish — a card says what left the trays and what was paid
+    App.modal({ title: 'Katering diserahkan', stack: true, html: '<p><b>' + App.esc(c.client) + '</b> membawa ' + App.cateringNeedText(c) + '.</p><div class="chips"><span class="chip">+' + App.rp(c.pay) + '</span><span class="chip">Layanan +3</span><span class="chip">Populer +2</span></div>', buttons: [{ label: App.svc ? 'Lanjut melayani' : 'Mantap' }] });
+    App.addXp(40);
   } else if (atDeadline) {
     Engine.applyRep(s.rep, { layanan: -6, populer: -3 }); t.cateringDone = true; s.catering = null;
-    App.toast('Katering gagal: masakan belum cukup saat dijemput.', 'bad'); App.feed('Katering gagal dipenuhi.');
-  } else App.toast('Masakan belum cukup: perlu ' + App.cateringNeedText(c) + '.', 'bad');
+    App.feed('Katering gagal dipenuhi.');
+    App.modal({ title: 'Katering gagal', stack: true, html: '<p><b>' + App.esc(c.client) + '</b> datang menjemput, masakan belum cukup: perlu ' + App.cateringNeedText(c) + '.</p><p class="warn">Nama baik turun.</p>', buttons: [{ label: 'Mengerti' }] });
+  } else {
+    var miss = App.cateringMiss(c);
+    App.modal({ title: 'Katering belum siap', stack: true, html: '<p>Perlu ' + App.cateringNeedText(c) + ' sebelum <b>' + Engine.clock(c.deadline) + '</b>.</p><p class="warn">Kurang ' + miss + '.</p>', buttons: [{ label: 'Masak dulu' }] });
+  }
   if (App.svc) App.svc.dirty = true;
   App.render();
 };
 App.actions['svc.catering'] = function () { App.cateringResolve(false); };
+App.cateringMiss = function (c) { var s = App.state; return Object.keys(c.need).map(function (k) { var h = s.dishes[k] ? s.dishes[k].q : 0; return h < c.need[k] ? (c.need[k] - h) + ' ' + DATA.dishById[k].name.toLowerCase() : ''; }).filter(Boolean).join(' + '); };
+// v0.10 (owner): nothing about the order sits on the counter until an hour before pick-up. Then the client asks:
+// hand it over now, or later - and only then does the yellow button appear, so there is time to cook what is short.
+App.cateringAsk = function () {
+  var s = App.state, c = s.catering, t = s.today; if (!c || t.cateringDone || t.catAsk) return;
+  t.catAsk = 1;
+  var ready = Engine.cateringReady(c, s.dishes);
+  App.modal({ title: 'Katering dijemput ' + Engine.clock(c.deadline), stack: true,
+    html: '<p><b>' + App.esc(c.client) + '</b> menanyakan pesanannya: ' + App.cateringNeedText(c) + '.</p>' + (ready ? '<p>Masakan sudah cukup. Kalau ditunda, tombol kuning di etalase menunggumu.</p>' : '<p class="warn">Kurang ' + App.cateringMiss(c) + '. Masak dulu, lalu tekan tombol kuning di etalase.</p>'),
+    buttons: ready ? [{ label: 'Serahkan sekarang', fn: function () { App.cateringResolve(false); } }, { label: 'Nanti saja', cls: 'd' }] : [{ label: 'Masak dulu' }] });
+  if (App.svc) App.svc.dirty = true;
+};
+// the acknowledgement after accepting an order: what, for when, for how much
+App.cateringCard = function (c, when) {
+  App.modal({ title: 'Pesanan dicatat', stack: true, html: '<p>' + when + ', untuk <b>' + App.esc(c.client) + '</b>.</p><div class="chips"><span class="chip">' + App.cateringNeedText(c) + '</span><span class="chip">sebelum ' + Engine.clock(c.deadline) + '</span><span class="chip">' + App.rp(c.pay) + '</span></div>', buttons: [{ label: 'Siap' }] });
+};
 App.catEvent = function () {
   var s = App.state;
   App.modal({ title: 'Kucing oren mengincar ayam!', stack: true, html: '<div class="art hero">' + Art.obj('kucing') + '</div><p>Seekor kucing kampung duduk manis di depan etalase, matanya tidak lepas dari ayam goreng.</p><p class="dim">Sudah diberi makan ' + s.stats.catFed + '/5 kali.</p>', buttons: [
@@ -5519,7 +5560,7 @@ App.viewService = function () {
   var crew = ['wati', 'rizky', 'salsa', 'deni'].filter(function (id) { return App.hasStaff(id); });
   if (crew.length) tiles = '<div class="crew">' + crew.map(function (id) { var d = DATA.staffById[id], st = id === 'wati' ? (v.cook && !busy ? 'masak ' + DATA.dishById[v.cook.id].name.toLowerCase() + ' · ' + v.cook.left + 'm' : 'siap masak') : id === 'rizky' ? 'bantu melayani' : id === 'salsa' ? 'pegang kasir' : 'antar bungkus'; return '<span class="cm">' + Art.person(d.av, { face: true }) + '<b>' + d.name + '</b><small>' + st + '</small></span>'; }).join('') + '</div>' + tiles;
   if (s.clean < 50) tiles = '<div class="dirtnote">Lalat di etalase · bersih ' + Math.round(s.clean) + '% — bersih-bersih saat tutup</div>' + tiles;
-  var cat = s.catering && !s.today.cateringDone ? '<button class="pill y" data-act="svc.catering"><span class="xl">Serahkan </span>katering<small>' + App.cateringNeedText(s.catering) + ' · sebelum ' + Engine.clock(s.catering.deadline) + '</small></button>' : '';
+  var cat = s.catering && !s.today.cateringDone && s.today.catAsk ? '<button class="pill y" data-act="svc.catering"><span class="xl">Serahkan </span>katering<small>' + App.cateringNeedText(s.catering) + ' · sebelum ' + Engine.clock(s.catering.deadline) + '</small></button>' : '';
   return '<div class="screen svc">' + App.bg(Art.counterBg({ renov: App.up('renov'), rain: s.today.weather === 'hujan', night: App.tod() === 'night', tod: App.tod(), vis: App.bgVis(1200, 520), terik: s.today.weather === 'terik', tv: App.up('tv'), kipas: App.up('kipas'), deco: App.season(), foto: App.hasDecor('foto'), kalender: App.hasDecor('kalender'), tulisan: App.hasDecor('tulisan') })) + App.hud() +
     '<div class="linewrap"><div class="line' + (v.queue.length > 6 ? ' crowd' : '') + '">' + line + '</div>' + (v.queue.length > 3 ? '<button class="more" data-act="svc.more" aria-label="Lihat pelanggan lain">+' + (v.queue.length - 3) + ' ›</button>' : '') + '</div>' +
     '<div class="counter"><div class="trays">' + (tiles || '<p class="dim pad">Etalase kosong. Ketuk Masak lagi.</p>') + '</div>' + bon + '</div>' +
@@ -7963,13 +8004,13 @@ App.on('morning', function (news) {
     else if (lauk.length >= 2 && s.level >= 5 && dow === 5 && [1, 2, 9, 10].indexOf(mi) >= 0 && Engine.chance(s, 0.5)) {
       var top = lauk.slice(-2);
       App.offer({ prio: 4, title: 'Musim hajatan', stack: true, html: '<p>Tetangga gang sebelah menikahkan anaknya hari ini. "Bisa bikinkan <b>30 nasi kotak</b>? Diambil 10.30. Lauknya terserah — yang paling enak di sini."</p><p class="dim">Tiga kali masak nasi dan tiga kali masak lauknya. Boleh ditolak.</p>',
-        buttons: top.map(function (d) { var c = mk('Hajatan gang sebelah', 30, d, 10 * 60 + 30, 1.12); return { label: 'Lauk ' + d.name.toLowerCase(), sub: ' (' + App.rp(c.pay) + ')', fn: function () { s.catering = c; App.toast('Hajatan: 30 nasi + ' + d.name.toLowerCase() + ' sebelum 10.30.', 'good'); App.save(); App.render(); } }; }).concat([{ label: 'Maaf, tidak sanggup', cls: 'd' }]) });
+        buttons: top.map(function (d) { var c = mk('Hajatan gang sebelah', 30, d, 10 * 60 + 30, 1.12); return { label: 'Lauk ' + d.name.toLowerCase(), sub: ' (' + App.rp(c.pay) + ')', fn: function () { s.catering = c; App.save(); App.render(); App.cateringCard(c, 'Hari ini'); } }; }).concat([{ label: 'Maaf, tidak sanggup', cls: 'd' }]) });
     } else if (lauk.length && day >= 6 && day % 5 === 2 && !se.ramadan) {
       var cand = DATA.NPC.filter(function (n) { return !n.family && s.npcs[n.id].visits >= 3 && s.npcs[n.id].rel >= 25; });
       if (cand.length) {
         var who = Engine.pick(s, cand), n = Math.min(16, 8 + 2 * Math.floor(s.level / 3)), d = lauk[Math.min(lauk.length - 1, 1)], c = mk('Pesanan ' + who.name, n, d, 11 * 60 + 30, 1.05, who.id);
         App.offer({ prio: 5, title: 'Titip pesan', stack: true, vn: { av: who.av, name: who.name, text: App.esc(App.t('"Nanti siang ada tamu di rumah. Bisa siapkan ' + n + ' nasi + ' + d.name.toLowerCase() + '? Saya ambil 11.30. ' + App.rp(c.pay) + ', ya."')) },
-          buttons: [{ label: 'Siap!', fn: function () { s.catering = c; App.save(); App.render(); } }, { label: 'Maaf, hari ini tidak bisa', cls: 'd' }] });
+          buttons: [{ label: 'Siap!', fn: function () { s.catering = c; App.save(); App.render(); App.cateringCard(c, 'Hari ini'); } }, { label: 'Maaf, hari ini tidak bisa', cls: 'd' }] });
       }
     }
   }
@@ -9512,7 +9553,7 @@ App.wrap('svcTick', function (old, a) {
     if (App.svc === v) {
       if (!crew) { while (v.queue.length > q0) v.queue.pop(); v.acc = 0; }   // a regular who was due reads the sign and comes back another day
       // a question from the counter (utang, kembalian…): nobody is there to answer it. A level-up or a finished chapter is yours: it stays.
-      var mine = function (md) { return /^Naik ke Level|selesai!$/.test(md.title || ''); };
+      var mine = function (md) { return /^Naik ke Level|^Katering|selesai!$/.test(md.title || ''); };
       if (App.ui.modal || App.ui.queue.length) { App.ui.queue = App.ui.queue.filter(mine); if (App.ui.modal && !mine(App.ui.modal)) App.modalNext(); }
       if (crew && ++v.away.k % 3 === 0 && v.queue.length) App.waiterServe(true);
     }
