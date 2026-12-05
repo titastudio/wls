@@ -365,7 +365,7 @@ body.ph #toasts{bottom:calc(var(--u)*5.6 + env(safe-area-inset-bottom))}
 @keyframes walk{from{transform:translateX(-140px)}to{transform:translateX(1340px)}}
 .scene .rev{animation-direction:reverse}
 .scene .walk .lg,.scene .walk .am{transform-box:fill-box;transform-origin:50% 6%;animation:stride .86s ease-in-out infinite alternate}
-.scene .walk .lg.b,.scene .walk .am:not(.b){animation-direction:alternate-reverse}
+.scene .walk .lg.b,.scene .walk .am:not(.b){animation-direction:alternate-reverse} .scene .walk .am.hold{animation:none}
 @keyframes stride{from{transform:rotate(18deg)}to{transform:rotate(-18deg)}}
 /* text size setting: text-heavy panels scale as a unit */
 html.fs-l{--u:clamp(13px,1.75vmin + 5px,22px)} html.fs-s{--u:clamp(11px,1.4vmin + 3px,17px)}
@@ -936,7 +936,6 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none} input
 
   .hub>.shelf{display:none}
 
-  .hub .bg>svg{height:min(100%,calc(100vw*1.3))}
   .boot .bg{filter:brightness(.62) blur(1px)}
   .boot .bg:after{background:linear-gradient(rgba(6,7,9,.3),rgba(6,7,9,.9) 22%,rgba(6,7,9,.9) 74%,rgba(6,7,9,.3) 90%,rgba(6,7,9,.1))}
   /* v0.10: on a portrait phone the street ends where the controls begin. The scene used to run under the buttons and the tray shelf,
@@ -1052,7 +1051,7 @@ html.big .trays .gt .tile{width:clamp(calc(var(--u)*6.3),min(calc(var(--vw)*8),c
 }
 /* 0.8: the last small things to tap (36px, or a wider touch area where the layout has no room) */
 .chip-b,.news.row-inline .pill,.mapinfo .pill{min-height:36px} .mini-x{width:36px;height:36px} .more-news summary{padding-top:10px;padding-bottom:10px} details.fold>summary{padding-top:11px;padding-bottom:10px}
-.svc .linewrap .more{min-height:36px} .hud .tasks,.hud .h-lvl,.pnews .pmore summary,.bon button.ln{position:relative} .hud .tasks:after,.hud .h-lvl:after,.pnews .pmore summary:after{content:"";position:absolute;left:-3px;right:-3px;top:-6px;bottom:-6px} .pnews .pmore summary:after{top:-9px;bottom:-9px}
+.svc .linewrap .more{min-height:36px} .hud .tasks,.hud .h-lvl,.pnews .pmore summary,.bon button.ln{position:relative} .hud .tasks:after,.hud .h-lvl:after,.pnews .pmore summary:after{content:"";position:absolute;left:-3px;right:-3px;top:-6px;bottom:-6px} .hud .tasks{z-index:1}   /* Tugas sits inside the level chip: its own tap area must lie above the chip's */ .pnews .pmore summary:after{top:-9px;bottom:-9px}
 
 /* the shortest landscape phones: when a customer has a special request the bon needs every line for the order itself */
 @media (max-height:370px) and (min-width:600px){
@@ -1953,7 +1952,7 @@ button.news.moved{display:block;width:100%;text-align:left;color:#ffe9a3;border:
           choices: [{ label: 'Kasih nasi munjung, harga sama', fx: { rel: 8, rep: { warga: 1 } }, reply: 'Nah ini baru warteg! Besok saya ajak teman-teman.' }, { label: '"Tambah nasi bayar ya, Pak."', fx: { rel: -1 }, reply: 'Ya sudah, tambah satu.' }] },
         { at: 55, title: 'Makan siang proyek', lines: [['joko', 'Mandor saya cari tempat makan tetap buat anak-anak proyek. Saya bilang: di sini saja.']],
           choices: [{ label: 'Siap layani rombongan proyek', fx: { rel: 6, flag: 'jokoProyek', xp: 40 }, reply: 'Mulai besok ramai ya, Bang. Siapin nasi yang banyak.' }] },
-        { at: 80, title: 'Rumah yang jadi', lines: [['joko', 'Rumah saya jadi, Bang. Kecil, tapi atapnya nggak bocor.'], ['joko', 'Bangku kayu depan warteg itu saya ganti yang baru ya. Buatan sendiri.']],
+        { at: 80, title: 'Rumah yang jadi', lines: [['joko', 'Rumah saya jadi, Bang. Kecil, tapi atapnya nggak bocor.'], ['joko', 'Anak-anak proyek kenyang terus di sini. Bangku kayu depan warteg saya ganti yang baru ya. Buatan sendiri.']],
           choices: [{ label: 'Terima bangku baru', fx: { rel: 5, decor: 'bangku', rep: { warga: 5 } }, reply: 'Biar yang antre bisa duduk enak.' }] }
       ] },
     { id: 'kevin', name: 'Kevin', role: 'Food vlogger, 24 th', type: 'mahasiswa', hour: 840, days: [5, 6], fav: ['ayam_goreng', 'rendang', 'es_jeruk'], rel: 0.9, needPop: 42, av: av('#e0b088', '#3a2a1c', 'messy', '#22252b', { glasses: 1, outfit: 'tee' }),
@@ -2050,14 +2049,14 @@ button.news.moved{display:block;width:100%;text-align:left;color:#ffe9a3;border:
   D.BAKAR = { ayam_bakar: 1, ikan_bakar: 1, sate_kambing: 1 };
   D.DECOR = [
     // perabot kecil: something to buy between levels; each adds 1 to App.comfort
-    { id: 'taplak', name: 'Taplak meja baru', cost: 80000, lvl: 2, desc: 'Kepuasan +1.', nyaman: 1 },
-    { id: 'tisu', name: 'Tempat sendok dan tisu', cost: 60000, lvl: 3, desc: 'Kepuasan +1.', nyaman: 1 },
-    { id: 'piring', name: 'Piring baru selusin', cost: 150000, lvl: 5, desc: 'Kepuasan +1.', nyaman: 1 },
-    { id: 'lampu', name: 'Lampu hangat', cost: 250000, lvl: 7, desc: 'Kepuasan +1.', nyaman: 1 },
-    { id: 'kalender', name: 'Kalender bank lama', cost: 15000, desc: 'Kepuasan +1.', nyaman: 1 },
+    { id: 'taplak', name: 'Taplak meja baru', cost: 80000, lvl: 2, desc: 'Kepuasan pelanggan +1.', nyaman: 1 },
+    { id: 'tisu', name: 'Tempat sendok dan tisu', cost: 60000, lvl: 3, desc: 'Kepuasan pelanggan +1.', nyaman: 1 },
+    { id: 'piring', name: 'Piring baru selusin', cost: 150000, lvl: 5, desc: 'Kepuasan pelanggan +1.', nyaman: 1 },
+    { id: 'lampu', name: 'Lampu hangat', cost: 250000, lvl: 7, desc: 'Kepuasan pelanggan +1.', nyaman: 1 },
+    { id: 'kalender', name: 'Kalender bank lama', cost: 15000, desc: 'Kepuasan pelanggan +1.', nyaman: 1 },
     { id: 'tulisan', name: 'Tulisan "Boleh Ngutang, Asal Bayar!"', cost: 15000, desc: 'Permintaan utang −40%.' },
     { id: 'poster', name: 'Poster klub bola', cost: 40000, desc: 'Nobar lebih ramai (+15%).' },
-    { id: 'tanaman', name: 'Pot bunga depan', cost: 60000, desc: '+2 populer.' },
+    { id: 'tanaman', name: 'Pot bunga depan', cost: 60000, desc: 'Reputasi Populer +2.' },
     { id: 'akuarium', name: 'Akuarium kecil', cost: 350000, desc: 'Keluarga: kepuasan +4.' },
     { id: 'foto', name: 'Foto keluarga', cost: 0, desc: 'Dari Ibu. Warga sepuh: kepuasan +3.', gift: 1 },
     { id: 'bangku', name: 'Bangku kayu Pak Joko', cost: 0, desc: 'Yang antre 10% lebih sabar.', gift: 1 },
@@ -2230,7 +2229,7 @@ button.news.moved{display:block;width:100%;text-align:left;color:#ffe9a3;border:
     ['Dapur', 'Ragam (isi etalase) menambah pelanggan: sampai 9, lalu 12 dan 15 dengan etalase baru. ½ panci untuk yang perlu sedikit. Gorengan matang lebih cepat. Masak teliti sekali: panci berikutnya ikut sebagus itu.'],
     ['Melayani', 'Ketuk pelanggan, isi piring sesuai bon, pilih sambal, Sajikan. ✓ = pas; pas dan cepat = puas. Porsi nasi dan kuah diatur di bon.'],
     ['Harga, paket, andalan', 'HP → Menu. Harga seluruh menu menentukan ramainya; tiap pelanggan menilai harga isi piringnya sendiri. Paket laku kalau isinya lengkap di etalase. ☆ di Dapur = andalan hari itu.'],
-    ['Belanja', 'Pilih masakan, bahannya masuk keranjang. Pasar (02.00–11.00): segar paling murah, borong ≥4 bungkus −8%, Sabtu–Minggu −10%. Supermarket (08.00–21.00): mie, kopi sachet, susu, sarden, sosis cuma di sini; setelah 19.00 bahan segar −30% tapi harus dimasak besok. Pesan antar: isi kedua toko dengan harga termurah. Sepeda gratis ongkir mulai Rp150.000, Kargo −5% mulai Rp400.000 tiba subuh, Instan langsung tiba (gratis tiap Jumat dan tanggal kembar).'],
+    ['Belanja', 'Pasar: segar, termurah, Sabtu–Minggu −10%. Supermarket: barang kemasan; 19.00 segar −30% (masak besok). Pesan antar: isi keduanya; Sepeda, Kargo, atau Instan.'],
     ['Stok', 'Bahan segar cepat busuk; kulkas memperpanjangnya. Saat tutup, masakan yang awet masuk kulkas.'],
     ['Utang dan tagihan', 'Aturan utang: HP → Dompet → Utang. Tiap Minggu bayar sewa, listrik, bunga. Sewa naik hanya kalau kamu merenovasi. Kas minus = pinjaman koperasi.'],
     ['Reputasi dan level', 'Rata-rata Rasa, Layanan, Warga, Populer = bintang; bintang tinggi = lebih ramai. Level membuka masakan; sebagian butuh alat dari HP → Upgrade. Upgrade terbuka dengan level dan bab. Tugas harian memberi XP terbanyak.'],
@@ -3303,7 +3302,7 @@ App.rp = Engine.rp;
 App.up = function (id) { return (App.state.upgrades[id] || 0); };
 App.hasDecor = function (id) { return App.state.decor.indexOf(id) >= 0; };
 /* Two ways for a feature to join in without editing the core:
-   App.on(moment, fn) — run at a moment of the day ('morning', 'tick', 'served', 'close'), or add to a total ('comfort') or a picture ('scene');
+   App.on(moment, fn) — run at a moment of the day ('morning', 'tick', 'served', 'close'), or add to a total ('comfort') or a picture ('scene': called twice, with o.back for what is fixed to the building and without it for what lies over the street);
    App.wrap(name, fn) — change what one function returns: fn(old, args). */
 App.hooks = {};
 App.on = function (name, fn) { (App.hooks[name] = App.hooks[name] || []).push(fn); };
@@ -3337,7 +3336,7 @@ App.store = {
 App.freshToday = function () {
   return { weather: 'cerah', events: [], news: [], mult: 1, discount: 1, burst: 0, powerOut: 0, closeAt: 17 * 60, npcPlan: [],
     served: 0, perfect: 0, happy: 0, left: 0, full: 0, revenue: 0, tips: 0, utang: 0, satSum: 0, soldOut: 0, sold: {},
-    waste: 0, batches: 0, cooked: {}, drinks: 0, cashIn: 0, cashOut: 0, opened: false, delivery: 0, catGone: false, cateringDone: false, cleaned: false };
+    waste: 0, batches: 0, cooked: {}, drinks: 0, cashIn: 0, cashOut: 0, opened: false, delivery: 0, cateringDone: false, cleaned: false };
 };
 App.newState = function (name, warteg, call, seed) {
   var s = {
@@ -3806,7 +3805,7 @@ App.render = function () {
   if (App.ui.phone && App.state) { var phh = App.viewPhone(); ph.className = ''; if (App._lastPh !== phh || !ph.firstChild) ph.innerHTML = phh; App._lastPh = phh; } else { ph.className = 'hidden'; ph.innerHTML = ''; App._lastPh = null; }
   App.renderTutorial(); App.applyText(); App.ambUpdate();
   if (sc === 'service' && App.svcLayout) App.svcLayout();
-  if (App.musicUpdate) { App.musicUpdate(); App.applyCb(); App.tipCheck(); }
+  if (App.musicUpdate) { App.musicUpdate(); App.applyCb(); App.tipCheck(); App.cateringWatch(); }
   if (App.ui.where === where) App.scrollRestore(keep);       // same place: stay exactly where the player was. New place: start at the top.
   if (App.ui.traysTop) { App.ui.traysTop = false; ['.trays', '.counter'].forEach(function (q) { var e = document.querySelector(q); if (e) e.scrollTop = 0; }); }   // after Sajikan the next bon is read from the top: Nasi first (on an upright phone the whole counter scrolls)
   if (flip) App.custSlide(flip);
@@ -4057,7 +4056,13 @@ App.sceneSvg = function (o) {
   g += '<rect x="640" y="250" width="250" height="155" fill="' + wallIn + '"/><rect x="640" y="352" width="250" height="53" fill="url(#dado)"/><rect x="640" y="349" width="250" height="4" fill="#a8997a"/>' +
     '<rect x="640" y="405" width="250" height="50" fill="url(#floor)"/><rect x="640" y="405" width="250" height="5" fill="#000" opacity=".2"/><rect x="640" y="250" width="250" height="70" fill="url(#inshade)"/>';
   if (inLit) g += '<ellipse cx="752" cy="300" rx="150" ry="85" fill="url(#lamp)" opacity="' + (lit ? 0.75 : 0.35) + '"/>';
-  g += '<circle cx="806" cy="279" r="8" fill="#fbfaf5" stroke="#3a3a3a" stroke-width="2"/><path d="M806 279v-5M806 279l3.6 2.2" stroke="#222" stroke-width="1.4" stroke-linecap="round"/>';   // wall clock
+  // the back wall carries five things and no more, hung on one line at eye level (y 300): sachets under the fan by the cashier,
+  // the family photo, the TV, the clock. An upright phone shows x 332-868: the bench, the cat, the whole wall. Everything else you can buy works without being drawn: a small screen cannot hold it
+  // wall clock, far right of the line: it shows the time of the game
+  var hAng = (clock / 60 % 12) * 30, mAng = (clock % 60) * 6;
+  g += '<g transform="translate(852 300)"><circle r="10.500" fill="#2f3338"/><circle r="8.800" fill="#fbfaf5"/><path d="M0-8.200v1.900M0 8.200v-1.900M-8.200 0h1.900M8.200 0h-1.900" stroke="#222" stroke-width="1.100"/>' +
+    [30, 60, 120, 150, 210, 240, 300, 330].map(function (a) { return '<circle cx="0" cy="-7.300" r=".55" fill="#555" transform="rotate(' + a + ')"/>'; }).join('') +
+    '<path d="M0 .8V-4.600" stroke="#222" stroke-width="1.700" stroke-linecap="round" transform="rotate(' + hAng.toFixed(1) + ')"/><path d="M0 1V-6.800" stroke="#222" stroke-width="1.100" stroke-linecap="round" transform="rotate(' + mAng + ')"/><circle r="1.200" fill="#d4281c"/></g>';
   // people inside stand behind the tables (drawn first, so each table top sits in front of their waist)
   if (App.scenePlayer) g += App.scenePlayer({ boot: boot });
   if (!boot && App.sceneStaff) g += App.sceneStaff('inside');
@@ -4072,11 +4077,23 @@ App.sceneSvg = function (o) {
       g += '<g transform="translate(' + sx + ' -9)"><rect x="-11" y="404" width="5" height="17" rx="2.5" fill="' + dsh + '"/><rect x="6" y="404" width="5" height="17" rx="2.5" fill="' + dsh + '"/><rect x="-9" y="400" width="18" height="30" rx="6" fill="' + dsh + '"/><rect x="-2.5" y="396" width="5" height="5" fill="#b97f55"/><circle cx="0" cy="391" r="7.5" fill="' + dhr + '"/></g>'; }
   }
   if (!inLit) g += '<rect x="640" y="250" width="250" height="205" fill="#1a120a" opacity=".22"/>';
-  if (!boot && App.up('tv')) g += '<rect x="820" y="262" width="58" height="36" rx="3" fill="#111"/><rect x="824" y="266" width="50" height="28" fill="#4f8fd0"/>';
-  if (!boot && App.up('kipas')) g += '<circle cx="668" cy="276" r="15" fill="none" stroke="#ddd" stroke-width="2"/><path d="M668 276l11-6M668 276l-11-6M668 276v13" stroke="#ddd" stroke-width="4" stroke-linecap="round"/>';
-  if (!boot && App.hasDecor('foto')) g += '<rect x="716" y="262" width="34" height="26" fill="#c9a86a"/><rect x="719" y="265" width="28" height="20" fill="#e9dcc0"/><circle cx="728" cy="274" r="3.5" fill="#7a5a45"/><circle cx="738" cy="274" r="3.5" fill="#7a5a45"/>';
-  if (!boot && App.hasDecor('kalender')) g += '<rect x="770" y="262" width="22" height="30" fill="#fff"/><rect x="770" y="262" width="22" height="9" fill="#c0392b"/>';
-  if (!boot && App.hasDecor('poster')) g += '<rect x="716" y="304" width="22" height="30" fill="#1f5fa8"/><circle cx="727" cy="319" r="6" fill="#fff"/>';
+  // TV on a wall bracket at eye level; a match is on while the warteg is open
+  if (!boot && App.up('tv')) g += '<g class="tv" transform="translate(762 281)"><rect x="26" y="-7" width="8" height="8" fill="#2b2f33"/><rect x="21" y="-8.500" width="18" height="2.600" rx="1" fill="#4a4f55"/><rect width="60" height="38" rx="3" fill="#15171a"/><rect x="1" y="1" width="58" height="36" rx="2.400" fill="none" stroke="#3a3f45" stroke-width=".8"/>' +
+    (s.phase === 'sore' ? '<rect x="3" y="3" width="54" height="30" fill="#14181d"/>' :
+      '<rect x="3" y="3" width="54" height="30" fill="#2f8f4a"/><path d="M9 3h6v30H9zM21 3h6v30h-6zM33 3h6v30h-6zM45 3h6v30h-6z" fill="#fff" opacity=".08"/><path d="M30 3v30M3 10h7v16H3M57 10h-7v16h7" stroke="#fff" stroke-width=".9" opacity=".7" fill="none"/><circle cx="30" cy="18" r="5.500" fill="none" stroke="#fff" stroke-width=".9" opacity=".7"/>' +
+      '<circle cx="16" cy="12" r="1.700" fill="#d4281c"/><circle cx="22" cy="24" r="1.700" fill="#d4281c"/><circle cx="12" cy="20" r="1.700" fill="#d4281c"/><circle cx="40" cy="11" r="1.700" fill="#f4f4f4"/><circle cx="46" cy="23" r="1.700" fill="#f4f4f4"/><circle cx="37" cy="19" r="1.700" fill="#f4f4f4"/><circle cx="31.500" cy="20" r="1.100" fill="#fff"/>' +
+      '<rect x="5" y="5" width="15" height="4.500" rx="1" fill="#111" opacity=".8"/><rect x="5" y="5" width="4" height="4.500" rx="1" fill="#d4281c"/><rect x="16" y="5" width="4" height="4.500" rx="1" fill="#f4f4f4"/>') +
+    '<path d="M3 3h20L9 33H3z" fill="#fff" opacity=".06"/><rect x="27" y="34.400" width="6" height="1.300" fill="#666"/><circle cx="55" cy="35.200" r=".9" fill="' + (s.phase === 'sore' ? '#555' : '#d4281c') + '"/></g>';
+  // wall fan in the corner above the cashier: guard, three blades, neck and wall plate
+  if (!boot && App.up('kipas')) g += '<g transform="translate(663 277)"><rect x="-3.500" y="12" width="7" height="9" rx="1.500" fill="#8a9299"/><rect x="-6" y="19" width="12" height="3.500" rx="1.200" fill="#6e767d"/><circle r="14" fill="#eef2f5" opacity=".35"/>' +
+    [18, 138, 258].map(function (a) { return '<ellipse cx="0" cy="-6.800" rx="4.400" ry="6.600" fill="#5f9fd0" opacity=".9" transform="rotate(' + a + ')"/>'; }).join('') +
+    '<path d="M0-14V14M-14 0H14M-9.900-9.900L9.900 9.900M-9.900 9.900L9.900-9.900" stroke="#c9d0d6" stroke-width=".7" opacity=".85"/><circle r="14" fill="none" stroke="#c9d0d6" stroke-width="2"/><circle r="9.200" fill="none" stroke="#c9d0d6" stroke-width=".8"/><circle r="3.200" fill="#f4f6f8" stroke="#9aa5ad" stroke-width=".8"/><circle r="1" fill="#2f6fb0"/></g>';
+  // the family photo hangs at the middle of the wall: Bapak, Ibu and you in front of the warteg, in a wooden frame
+  if (!boot && App.hasDecor('foto')) g += '<g transform="translate(700 284)"><path d="M20-6L8 0M20-6L32 0" stroke="#6b5a45" stroke-width=".8"/><circle cx="20" cy="-6" r="1.200" fill="#3d4247"/><rect width="40" height="32" rx="1.500" fill="#7a4e24"/><rect x="1.500" y="1.500" width="37" height="29" fill="none" stroke="#a9773f" stroke-width="1"/><rect x="4" y="4" width="32" height="24" fill="#efe3c8"/>' +
+    '<path d="M6 16l8-6h12l8 6z" fill="#a8562f"/><rect x="8" y="16" width="24" height="12" fill="#d9c7a0"/><rect x="12" y="13.200" width="16" height="3" fill="#e9b93a"/>' +
+    '<rect x="11" y="19.500" width="6" height="8.500" rx="2" fill="#4a6b8a"/><circle cx="14" cy="16.800" r="2.700" fill="#b9835a"/><path d="M11.300 16.300q.4-3.100 2.700-3.100t2.700 3.100q-2.700-1.600-5.400 0z" fill="#1d1a18"/>' +
+    '<path d="M22 28v-6.500q0-2.500 3.500-2.500t3.500 2.500V28z" fill="#8d3f5a"/><circle cx="25.500" cy="16.600" r="3.300" fill="#6a2f45"/><ellipse cx="25.500" cy="17" rx="2" ry="2.300" fill="#c98d5e"/>' +
+    '<rect x="17.500" y="22.500" width="4.500" height="5.500" rx="1.500" fill="#2f8a5a"/><circle cx="19.700" cy="20.400" r="2.100" fill="#c98d5e"/><path d="M17.700 20q.3-2.400 2-2.400t2 2.400q-2-1.200-4 0z" fill="#1d1a18"/><rect x="4" y="4" width="32" height="24" fill="#c9a86a" opacity=".14"/></g>';
   g += '<rect x="634" y="244" width="262" height="8" fill="' + trim + '"/><rect x="634" y="250" width="8" height="205" fill="' + trim + '"/><rect x="888" y="250" width="8" height="205" fill="' + trim + '"/>';
   // etalase (display case)
   g += '<rect x="300" y="262" width="310" height="156" fill="url(#etal)"/><rect x="300" y="262" width="310" height="10" fill="#fffbe6" opacity="' + (lit || open ? 0.5 : 0.2) + '"/>';
@@ -4097,8 +4114,6 @@ App.sceneSvg = function (o) {
   var etU = !boot && App.up('etalase'), fr = etU ? '#eef4f7' : '#bfc7cb';
   g += '<rect x="294" y="256" width="322" height="8" fill="' + (etU ? '#f4f8fa' : '#d7dde0') + '"/><rect x="294" y="256" width="7" height="166" fill="' + fr + '"/><rect x="609" y="256" width="7" height="166" fill="' + fr + '"/><rect x="452" y="262" width="5" height="156" fill="' + fr + '"/>';
   if (etU) g += '<rect x="301" y="264" width="308" height="3" fill="#c9f4ff"/><rect x="301" y="264" width="308" height="9" fill="#c9f4ff" opacity=".25"/><rect x="294" y="414" width="322" height="8" fill="#d9e2e7"/><rect x="306" y="316" width="26" height="12" rx="2" fill="#1f8ad6"/><text x="319" y="325" text-anchor="middle" font-size="7" font-weight="800" fill="#fff" font-family="Arial,sans-serif">BARU</text>';
-  // (an empty case says so once, in the note under the warteg — not twice)
-  if (!boot && App.up('qris')) g += '<rect x="566" y="380" width="30" height="34" fill="#fff"/><rect x="570" y="384" width="22" height="22" fill="#111"/><rect x="575" y="389" width="12" height="12" fill="#fff"/>';
   // awning
   g += '<path d="M262 228h676l22 34H240z" fill="' + (renov >= 2 ? '#2f3338' : '#1f6f8c') + '"/>';
   for (x = 0; x < 9; x++) g += '<path d="M' + (300 + x * 76) + ' 228h38l3 34h-44z" fill="' + (renov >= 2 ? '#f5c518' : '#fff') + '" opacity=".92"/>';
@@ -4108,13 +4123,24 @@ App.sceneSvg = function (o) {
   g += '<g filter="url(#sh)"><rect x="380" y="150" width="440" height="62" rx="6" fill="#f5c518"/><rect x="386" y="156" width="428" height="50" rx="4" fill="none" stroke="#b3261e" stroke-width="3"/><text x="600" y="' + (181 + fs * 0.36) + '" text-anchor="middle" font-size="' + fs + '" font-weight="700" fill="#b3261e" font-family="Barlow Condensed,Arial Narrow,Arial,sans-serif" textLength="' + Math.min(404, Math.round(name.length * fs * 0.5)) + '" lengthAdjust="spacingAndGlyphs">' + App.esc(name) + '</text></g>';
   if (lit) g += '<rect x="380" y="150" width="440" height="62" rx="6" fill="#fff3b0" opacity=".25"/>';
   if (!boot && App.up('spanduk')) g += '<g transform="rotate(-2 180 380)"><rect x="100" y="352" width="160" height="54" fill="#c0392b"/><text x="180" y="376" text-anchor="middle" fill="#fff" font-size="15" font-weight="800" font-family="Arial Narrow,Arial,sans-serif">' + App.sloganOf()[0] + '</text><text x="180" y="396" text-anchor="middle" fill="#ffe27a" font-size="13" font-weight="800" font-family="Arial Narrow,Arial,sans-serif">' + App.sloganOf()[1] + '</text></g><rect x="98" y="350" width="4" height="104" fill="#6b5a45"/><rect x="258" y="344" width="4" height="110" fill="#6b5a45"/>';
-  if (!boot && App.up('ac')) g += '<g class="ac"><path d="M898 336h30M898 342h30" stroke="#6b6f74" stroke-width="2"/><rect x="899" y="300" width="28" height="36" rx="2" fill="#eef1f3" stroke="#aab1b7"/><circle cx="913" cy="318" r="10" fill="#cfd5da" stroke="#9aa2a9"/><path d="M913 308v20M903 318h20M906 311l14 14M920 311l-14 14" stroke="#9aa2a9" stroke-width="1.4"/><path d="M913 300v-36" stroke="#9aa2a9" stroke-width="2"/></g>';
+  // the AC's outdoor unit on the right pillar: a wide box on two brackets, fan grille on the left, louvres on the right, the pipe trunk going up
+  if (!boot && App.up('ac')) g += '<g class="ac" transform="translate(897 304)"><rect x="25.500" y="-40" width="3.400" height="42" fill="#e6e9ec" stroke="#b9c0c6" stroke-width=".5"/><path d="M30.200-40V2" stroke="#2b2f33" stroke-width=".9"/><path d="M3 23v9h8zM29 23v9h-8z" fill="#7a8087"/><path d="M-1 23.800h34" stroke="#6b6f74" stroke-width="2"/>' +
+    '<rect width="32" height="23" rx="2" fill="#eef1f3" stroke="#aab1b7" stroke-width=".8"/><rect width="32" height="3" rx="1.500" fill="#dfe4e8"/><circle cx="11.500" cy="13" r="8.200" fill="#c7ced4" stroke="#9aa2a9" stroke-width=".8"/><circle cx="11.500" cy="13" r="6.900" fill="#59626a" opacity=".6"/>' +
+    [10, 130, 250].map(function (a) { return '<ellipse cx="11.500" cy="9.600" rx="2.300" ry="3.500" fill="#aeb6bd" transform="rotate(' + a + ' 11.500 13)"/>'; }).join('') +
+    '<circle cx="11.500" cy="13" r="2.600" fill="none" stroke="#eef1f3" stroke-width=".6"/><circle cx="11.500" cy="13" r="5" fill="none" stroke="#eef1f3" stroke-width=".6"/><path d="M3.300 13h16.400M11.500 4.800v16.400" stroke="#eef1f3" stroke-width=".6"/><circle cx="11.500" cy="13" r="1.500" fill="#eef1f3"/>' +
+    '<path d="M22.500 7h7M22.500 10h7M22.500 13h7M22.500 16h7" stroke="#9aa2a9" stroke-width="1.100"/><rect x="22.500" y="18.500" width="7" height="1.800" rx=".6" fill="#2f6fb0"/><path d="M5 23q-2.500 5-1.500 9" stroke="#cfd5da" stroke-width="1.100" fill="none"/><circle cx="3.600" cy="34" r=".9" fill="#7fbfe6"/></g>';
   // street furniture: bench, kerupuk tin, LPG, plants
   // the warteg cat naps under the bench
   if (boot || App.hasDecor('kucing')) g += '<g transform="translate(398 463)"><ellipse cx="2" cy="9" rx="30" ry="4" fill="#000" opacity=".25"/><ellipse cx="0" cy="0" rx="24" ry="10" fill="#e08a2e"/><circle cx="22" cy="-5" r="9" fill="#e9963a"/><path d="M16-12l3-8 5 6zM25-13l5-6 2 8z" fill="#e08a2e"/><path d="M-22 0q-14-2-12-14" stroke="#e08a2e" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-8-8v14M2-9v16" stroke="#b96a1c" stroke-width="3" opacity=".6"/></g>';
-  g += '<rect x="318" y="440" width="150" height="9" rx="2" fill="' + (!boot && App.hasDecor('bangku') ? '#b07a3e' : '#7a5a36') + '"/><rect x="326" y="449" width="7" height="22" fill="#4c3820"/><rect x="452" y="449" width="7" height="22" fill="#4c3820"/>';
-  g += '<rect x="512" y="424" width="36" height="46" rx="3" fill="#2a6fb0"/><rect x="512" y="424" width="36" height="8" fill="#dfe6ee"/><rect x="518" y="438" width="24" height="16" fill="#eaf2f8" opacity=".6"/>';
-  g += '<ellipse cx="596" cy="454" rx="17" ry="20" fill="#7fbf3f"/><rect x="588" y="428" width="16" height="9" rx="2" fill="#5a8f2a"/><ellipse cx="590" cy="448" rx="5" ry="9" fill="#fff" opacity=".25"/>';
+  g += '<rect x="338" y="440" width="130" height="9" rx="2" fill="' + (!boot && App.hasDecor('bangku') ? '#b07a3e' : '#7a5a36') + '"/><rect x="338" y="440" width="130" height="2.400" rx="1.200" fill="#fff" opacity=".2"/><path d="M381 441.500v6.500M425 441.500v6.500" stroke="#000" stroke-width=".8" opacity=".22"/><rect x="346" y="449" width="7" height="22" fill="#4c3820"/><rect x="452" y="449" width="7" height="22" fill="#4c3820"/>';
+  // kaleng kerupuk: a blue tin with a glass front and a lid, the kerupuk showing through
+  g += '<g transform="translate(524 0)"><ellipse cx="18" cy="470.500" rx="21" ry="2.600" fill="#000" opacity=".22"/><rect x="0" y="429" width="36" height="41" rx="2" fill="#2a6fb0"/><rect x="0" y="429" width="5" height="41" fill="#fff" opacity=".18"/><rect x="31" y="429" width="5" height="41" fill="#000" opacity=".15"/><rect x="5" y="437" width="26" height="20" rx="1.500" fill="#dfeef7"/>' +
+    '<circle cx="11" cy="450" r="4" fill="#f3e2b0"/><circle cx="18" cy="446" r="4.500" fill="#efd9a0"/><circle cx="25" cy="451" r="4" fill="#f3e2b0"/><circle cx="15" cy="453" r="3.500" fill="#e9cf8f"/><circle cx="22" cy="453.500" r="3.200" fill="#efd9a0"/><rect x="5" y="437" width="26" height="20" rx="1.500" fill="none" stroke="#1d4f82" stroke-width="1.200"/><path d="M7 439h8l-8 9z" fill="#fff" opacity=".35"/>' +
+    '<rect x="-1.500" y="425" width="39" height="5" rx="1.500" fill="#e3e9ee"/><rect x="-1.500" y="428.500" width="39" height="1.500" fill="#9aa5ad"/><rect x="14" y="421.500" width="8" height="4" rx="1.500" fill="#c3ccd3"/><rect x="0" y="466.500" width="36" height="3.500" rx="1" fill="#1d4f82"/></g>';
+  // tabung gas 3 kg: foot ring, welded belly, the guard ring over the brass valve, label
+  g += '<g transform="translate(590 0)"><ellipse cx="0" cy="473" rx="19" ry="2.600" fill="#000" opacity=".22"/><rect x="-11" y="467" width="22" height="5.500" rx="1.500" fill="#3f7f25"/><path d="M-17 449q0-12 17-12t17 12v9q0 12-17 12t-17-12z" fill="#79c13c"/><path d="M-17 453.500h34" stroke="#5a9a2a" stroke-width="1.400"/>' +
+    '<path d="M-13 446q1-6 7-7.500-3 5-3 14t3 13q-6-2-7-8z" fill="#fff" opacity=".28"/><path d="M10 441q6 3 6 10v7q0 6-5 9 2-6 2-13t-3-13z" fill="#000" opacity=".12"/><rect x="-1.800" y="430" width="3.600" height="7.500" rx="1" fill="#c9a23a"/><rect x="-3" y="429" width="6" height="2.200" rx="1" fill="#a8842a"/><path d="M-8.500 438v-7.500q0-3.500 3.500-3.500h10q3.500 0 3.500 3.500v7.500" fill="none" stroke="#4f8f24" stroke-width="2.600" stroke-linejoin="round"/>' +
+    '<rect x="-8" y="443" width="16" height="7.500" rx="1" fill="#f6f6ee"/><rect x="-6.500" y="444.500" width="13" height="1.800" fill="#d4281c"/><rect x="-6.500" y="447.300" width="8" height="1.300" fill="#3f7f25"/></g>';
   if (boot || App.hasDecor('tanaman')) g += '<g transform="translate(' + (!boot && App.up('meja') >= 2 ? 80 : -8) + ' 0)"><ellipse cx="926" cy="471" rx="26" ry="4" fill="#000" opacity=".22"/><path d="M905 470l6-26h30l6 26z" fill="#a8563a"/><path d="M926 446c-20-30-6-46 0-50 6 4 20 20 0 50z" fill="#3c9148"/><path d="M926 446c-30-12-34-30-30-38 10 2 28 12 30 38zM926 446c30-12 34-30 30-38-10 2-28 12-30 38z" fill="#4aa556"/></g>';
   // more tables (meja level 2+): a terrace table with stools by the door; level 3 adds a parasol over it
   if (!boot && App.up('meja') >= 2) {
@@ -4124,38 +4150,44 @@ App.sceneSvg = function (o) {
       [904, 976].map(function (sx) { return '<path d="M' + (sx - 7) + ' 456l-2.6 15h3l2.4-12h8.4l2.4 12h3L' + (sx + 7) + ' 456z" fill="#d23a2c"/><ellipse cx="' + sx + '" cy="456" rx="8" ry="2.4" fill="#d23a2c"/>'; }).join('') + '</g>';
     g += tt;
   }
-  if (!boot && App.hasDecor('akuarium')) g += '<rect x="846" y="352" width="38" height="26" fill="#6fc3e8" stroke="#dfe6ee" stroke-width="2"/><path d="M856 366l8-4v8z" fill="#f5a623"/><rect x="844" y="378" width="42" height="4" fill="#6e4520"/>';
-  if (!boot && App.hasDecor('tulisan')) g += '<g transform="rotate(-3 867 318)"><rect x="844" y="302" width="46" height="34" fill="#fffbe6"/><text x="867" y="314" text-anchor="middle" font-size="6.5" font-weight="800" fill="#b3261e" font-family="Arial,sans-serif">BOLEH</text><text x="867" y="322" text-anchor="middle" font-size="6.5" font-weight="800" fill="#b3261e" font-family="Arial,sans-serif">NGUTANG</text><text x="867" y="331" text-anchor="middle" font-size="6.5" font-weight="800" fill="#111" font-family="Arial,sans-serif">ASAL BAYAR!</text></g>';
-  // galon + sachet strings by the door: small things that make it a warteg and not "a restaurant"
-  g += '<g transform="translate(616 404)"><rect x="0" y="22" width="22" height="30" rx="3" fill="#e9eef2"/><path d="M2 22q0-22 9-22t9 22z" fill="#8fc7ea" opacity=".85"/><path d="M5 18q0-14 4-16" stroke="#fff" stroke-width="2" opacity=".6" fill="none"/><rect x="7" y="34" width="8" height="5" fill="#2f6fb0"/></g>';
-  for (i = 0; i < 4; i++) g += '<g transform="translate(' + (652 + i * 13) + ' 256)"><path d="M0 0v6" stroke="#ddd" stroke-width="1"/>' + [0, 1, 2, 3].map(function (r) { return '<rect x="-5" y="' + (6 + r * 11) + '" width="10" height="10" rx="1" fill="' + ['#c0392b', '#2f8a5a', '#d98a1f', '#3a2216'][(i + r) % 4] + '"/><rect x="-5" y="' + (6 + r * 11) + '" width="10" height="3" fill="#fff" opacity=".35"/>'; }).join('') + '</g>';
+  // sachets on strings (renceng) hang from a rail left of the fan's corner: one brand to a string
+  g += '<rect x="645" y="300.5" width="33" height="1.8" fill="#6e4520"/>';
+  for (i = 0; i < 3; i++) g += '<g transform="translate(' + (650.5 + i * 11) + ' 302)"><path d="M0 0v43" stroke="#cfc8b8" stroke-width="1"/>' + [0, 1, 2, 3].map(function (r) { var sy = 3 + r * 10.5; return '<rect x="-4.5" y="' + sy + '" width="9" height="9.5" rx="1.2" fill="' + ['#b3261e', '#2f8a5a', '#d98a1f'][i] + '"/><rect x="-4.5" y="' + sy + '" width="9" height="2" rx="1" fill="#fff" opacity=".5"/><rect x="-4.5" y="' + (sy + 8) + '" width="9" height="1.500" rx=".7" fill="#000" opacity=".18"/><circle cx="0" cy="' + (sy + 6) + '" r="1.7" fill="#fff" opacity=".75"/>'; }).join('') + '</g>';
   // street life: who walks past depends on the time of day
   // side view, facing right (the group is mirrored for people walking left). Legs and arms swing via CSS (.lg/.am).
   var walker = function (shirt, skin, hair, kid, extra, o) {
     o = o || {}; var pants = o.pants || '#2b2f36', back = shirt === '#f4f4f4' ? '#d9dcde' : 'rgba(0,0,0,.25)';
+    // a hand: palm and thumb, not a ball
+    var hand = '<path d="M-2.800 36.500h5.600q.7 3.300-.3 5.200-1 1.700-2.500 1.700t-2.500-1.700q-1-1.900-.3-5.200z" fill="' + skin + '"/><path d="M2.500 37.300q2 .5 1.700 2.700-.3 1.100-1.500.8z" fill="' + skin + '"/>';
     var hd = o.hijab ? '<path d="M-9.6 4q-1.4-16 9.6-16 9.6 0 10 11-3.6-2.6-7.4-2 2.6 6 1.6 14-7.8 6-13.8-.6z" fill="' + hair + '"/>' :
       o.helmet ? '<path d="M-10 1q-1-13 10-13 10 0 10.6 10l-4 1q-6-5-16.6 2z" fill="' + hair + '"/><path d="M6-4l5 2-1 4-4-1z" fill="#1b2a33"/>' :
       '<path d="M-9 0q-1.4-11 8.6-11 8 0 9.6 6.6-6-2.6-11.4-.4-3.2 1.6-6.8 4.8z" fill="' + hair + '"/>';
     return '<g' + (kid ? ' transform="scale(.8) translate(0 18)"' : '') + '><ellipse cx="0" cy="74" rx="14" ry="3.4" fill="#000" opacity=".22"/>' +
       '<g class="lg b"><rect x="-3.6" y="39" width="7.4" height="32" rx="3.6" fill="' + pants + '"/><rect x="-3.6" y="39" width="7.4" height="32" rx="3.6" fill="#000" opacity=".2"/><ellipse cx="2" cy="71.6" rx="5.6" ry="2.6" fill="#141414"/></g>' +
-      '<g class="am b"><rect x="-3" y="13" width="6" height="25" rx="3" fill="' + shirt + '"/><rect x="-3" y="13" width="6" height="25" rx="3" fill="' + back + '"/><circle cx="0" cy="39" r="3" fill="' + skin + '"/></g>' +
+      '<g class="am b"><rect x="-3" y="13" width="6" height="25" rx="3" fill="' + shirt + '"/><rect x="-3" y="13" width="6" height="25" rx="3" fill="' + back + '"/>' + hand + '</g>' +
       (o.skirt ? '<path d="M-8.5 36h17l3 22h-23z" fill="' + o.skirt + '"/>' : '') +
       '<g class="lg"><rect x="-3.6" y="39" width="7.4" height="32" rx="3.6" fill="' + pants + '"/><ellipse cx="2" cy="71.6" rx="5.6" ry="2.6" fill="#101010"/></g>' +
       '<rect x="-8" y="10" width="16" height="31" rx="6" fill="' + shirt + '"/><rect x="-8" y="10" width="6" height="31" rx="3" fill="#fff" opacity=".13"/>' +
       '<rect x="-2.4" y="6" width="5" height="6" fill="' + skin + '"/><ellipse cx=".6" cy="-.4" rx="8.4" ry="9.4" fill="' + skin + '"/><path d="M8.6-1q2.4 1.6.2 3.4" fill="' + skin + '" stroke="' + skin + '" stroke-width="1.2"/><circle cx="5" cy="-1.6" r="1.05" fill="#1a1a1a"/>' + hd +
-      '<g class="am"><rect x="-3" y="13" width="6" height="25" rx="3" fill="' + shirt + '"/><circle cx="0" cy="39" r="3.1" fill="' + skin + '"/></g>' + (extra || '') + '</g>';
+      '<g class="am' + (o.carry ? ' hold' : '') + '"><rect x="-3" y="13" width="6" height="25" rx="3" fill="' + shirt + '"/>' + (o.carry || '') + hand + '</g>' + (extra || '') + '</g>';   // an arm that carries does not swing
   };
+  // things fixed to the building (on the wall, the sill, the tables) are drawn before the passers-by, who walk in front of them
+  g += App.emit('scene', { boot: boot, open: open, night: night, back: true }).join('');
   var hr = Math.floor(clock / 60), crowd = [];
-  var bag = '<rect x="-15" y="14" width="8" height="19" rx="2.5" fill="#a3211b"/><rect x="-15" y="14" width="8" height="5" rx="2" fill="#000" opacity=".2"/>', tote = '<path d="M5 26q4-8 8 0" stroke="#3a2a1a" stroke-width="1.4" fill="none"/><rect x="3" y="27" width="12" height="14" rx="2" fill="#6b4a2a"/>', box = '<rect x="6" y="24" width="13" height="10" rx="1.5" fill="#e9dfc4"/><path d="M6 27h13" stroke="#b9ab84"/>';
-  if (hr < 9) crowd = [[walker('#f4f4f4', '#b9835a', '#101010', 1, bag, { pants: '#7a1f1a' }), 34, 0, 0], [walker('#f4f4f4', '#c98d5e', '#f4f4f4', 1, bag, { hijab: 1, skirt: '#2f4f8a', pants: '#2f4f8a' }), 34, 2.5, 0], [walker('#dfe6ee', '#c98d5e', '#1d1a18', 0, tote, { pants: '#3a3f46' }), 26, 9, 1]];
+  var bag = '<rect x="-15" y="14" width="8" height="19" rx="2.5" fill="#a3211b"/><rect x="-15" y="14" width="8" height="5" rx="2" fill="#000" opacity=".2"/>', tote = '<path d="M-4.500 47q0-8 4.500-8t4.500 8" stroke="#5a3d1e" stroke-width="1.300" fill="none"/><path d="M-7.500 46h15l1.500 14q-9 2.400-18 0z" fill="#b98a4e"/><path d="M-7.500 46h15l.3 3H-7.800z" fill="#8a6230"/><rect x="-3" y="52" width="6" height="5" rx=".8" fill="none" stroke="#8a6230" stroke-width=".8"/>', box = '<rect x="6" y="24" width="13" height="10" rx="1.5" fill="#e9dfc4"/><path d="M6 27h13" stroke="#b9ab84"/>';
+  if (hr < 9) crowd = [[walker('#f4f4f4', '#b9835a', '#101010', 1, bag, { pants: '#7a1f1a' }), 34, 0, 0], [walker('#f4f4f4', '#c98d5e', '#f4f4f4', 1, bag, { hijab: 1, skirt: '#2f4f8a', pants: '#2f4f8a' }), 34, 2.5, 0], [walker('#dfe6ee', '#c98d5e', '#1d1a18', 0, '', { pants: '#3a3f46', carry: tote }), 26, 9, 1]];
   else if (hr < 15) crowd = [[walker('#1f8a4c', '#a86f48', '#1f8a4c', 0, '', { helmet: 1, pants: '#23262c' }), 22, 3, 0], [walker('#c9572b', '#d09a6c', '#2a1c14', 0, box, { pants: '#5a4a3a' }), 40, 12, 1]];
-  else crowd = [[walker('#8d5a97', '#c58f63', '#5d3a66', 0, tote, { hijab: 1, skirt: '#3a2a3f', pants: '#3a2a3f' }), 38, 1, 1], [walker('#4a6b8a', '#b97f55', '#141414', 0, '', { pants: '#2b2f36' }), 30, 8, 0], [walker('#f4f4f4', '#b9835a', '#101010', 1, bag, { pants: '#7a1f1a' }), 20, 15, 0]];
+  else crowd = [[walker('#8d5a97', '#c58f63', '#5d3a66', 0, '', { hijab: 1, skirt: '#3a2a3f', pants: '#3a2a3f', carry: tote }), 38, 1, 1], [walker('#4a6b8a', '#b97f55', '#141414', 0, '', { pants: '#2b2f36' }), 30, 8, 0], [walker('#f4f4f4', '#b9835a', '#101010', 1, bag, { pants: '#7a1f1a' }), 20, 15, 0]];
   if (!night) crowd.forEach(function (c) { g += '<g class="walk' + (c[3] ? ' rev' : '') + '" style="animation-duration:' + c[1] + 's;animation-delay:-' + c[2] + 's"><g transform="translate(0 ' + (c[3] ? 398 : 404) + ')' + (c[3] ? ' scale(-1 1)' : '') + '">' + c[0] + '</g></g>'; });
   // late-game upgrades show on the street: the gorengan cart at the curb, the neon around the sign
-  if (!boot && App.up('gerobak')) g += '<g transform="translate(548 404)"><ellipse cx="50" cy="86" rx="46" ry="5" fill="#000" opacity=".25"/><rect x="10" y="40" width="80" height="36" rx="3" fill="#2e6f62"/><rect x="14" y="24" width="72" height="18" fill="#dfeef5" opacity=".75"/><path d="M8 24h84l-5-14H13z" fill="#c0392b"/><circle cx="26" cy="78" r="8" fill="#1b1c1f"/><circle cx="74" cy="78" r="8" fill="#1b1c1f"/><ellipse cx="32" cy="34" rx="9" ry="4" fill="#d9a83a"/><ellipse cx="52" cy="34" rx="9" ry="4" fill="#c98a2a"/><ellipse cx="70" cy="34" rx="8" ry="4" fill="#e0b050"/></g>';
+  // the gorengan cart stands left of the door, clear of the kerupuk tin and the gas: glass case, scalloped roof, push bar, two spoked wheels
+  if (!boot && App.up('gerobak')) g += '<g transform="translate(606 404)"><ellipse cx="50" cy="86" rx="46" ry="5" fill="#000" opacity=".25"/><rect x="48" y="74" width="3" height="12" fill="#3a3d42"/><path d="M90 52h9v-11" stroke="#6b6f74" stroke-width="2.400" fill="none" stroke-linejoin="round"/>' +
+    [26, 74].map(function (wx) { return '<circle cx="' + wx + '" cy="78" r="8" fill="#1b1c1f"/><circle cx="' + wx + '" cy="78" r="5.200" fill="#4a4e54"/><path d="M' + (wx - 5) + ' 78h10M' + wx + ' 73v10M' + (wx - 3.5) + ' 74.500l7 7M' + (wx + 3.5) + ' 74.500l-7 7" stroke="#1b1c1f" stroke-width=".9"/><circle cx="' + wx + '" cy="78" r="1.700" fill="#c9ced2"/>'; }).join('') +
+    '<rect x="10" y="44" width="80" height="32" rx="3" fill="#2e6f62"/><rect x="10" y="44" width="80" height="4" rx="2" fill="#3f8f7e"/><rect x="26" y="53" width="48" height="13" rx="2" fill="#f5c518"/><text x="50" y="63" text-anchor="middle" font-size="8.500" font-weight="800" fill="#7a1f1a" font-family="Arial Narrow,Arial,sans-serif" textLength="40" lengthAdjust="spacingAndGlyphs">GORENGAN</text>' +
+    '<rect x="14" y="24" width="72" height="20" fill="#dfeef5" opacity=".8"/>' + [[24, 39, '#d9a83a'], [35, 40, '#c98a2a'], [46, 39, '#e0b050'], [57, 40, '#d9a83a'], [68, 39, '#c98a2a'], [77, 40, '#e0b050'], [30, 35, '#e0b050'], [41, 35.5, '#d9a83a'], [52, 35, '#c98a2a'], [63, 35.5, '#e0b050'], [72, 35, '#d9a83a']].map(function (f) { return '<ellipse cx="' + f[0] + '" cy="' + f[1] + '" rx="5.500" ry="3" fill="' + f[2] + '"/>'; }).join('') +
+    '<rect x="14" y="24" width="72" height="20" fill="none" stroke="#9fb6c2" stroke-width="1"/><path d="M16 26h14l-14 12z" fill="#fff" opacity=".3"/><rect x="13" y="24" width="2.200" height="20" fill="#8a9299"/><rect x="84.800" y="24" width="2.200" height="20" fill="#8a9299"/>' +
+    '<path d="M8 24h84l-5-14H13z" fill="#c0392b"/><path d="M8 24q7 5.500 14 0t14 0 14 0 14 0 14 0 14 0z" fill="#f3efe6"/><path d="M13 10h74l1.200 3.400H11.800z" fill="#fff" opacity=".18"/></g>';
   if (!boot && App.up('panggang')) g += '<svg x="464" y="428" width="48" height="48" viewBox="0 0 100 100">' + (s.phase !== 'sore' && Object.keys(DATA.BAKAR).some(function (k) { return s.dishes[k] && s.dishes[k].q > 0; }) ? Art.objRaw('panggang') : Art.objRaw('panggang').replace(/<path d="M70 18[^>]*\/>$/, '')) + '</svg>';   // the grill stands by the bench, where a portrait phone shows it too
-  // shade tent over the bench (tenda teduh) and the sign to the lesehan on the side terrace (meja level 4; the building has one floor)
-  if (!boot && App.up('meja') >= 4) g += '<g transform="translate(644 428)"><ellipse cx="22" cy="46" rx="26" ry="3.5" fill="#000" opacity=".25"/><path d="M4 46L10 0h24l6 46" stroke="#6e4520" stroke-width="3" fill="none"/><rect x="6" y="4" width="32" height="30" rx="2" fill="#6e4520"/><rect x="8" y="6" width="28" height="26" rx="1.5" fill="#f3e7c4"/><text x="22" y="17" text-anchor="middle" font-size="6" font-weight="800" fill="#6e4520" font-family="Arial Narrow,Arial,sans-serif" textLength="24" lengthAdjust="spacingAndGlyphs">LESEHAN</text><text x="22" y="27" text-anchor="middle" font-size="7" font-weight="800" fill="#6e4520" font-family="Arial Narrow,Arial,sans-serif" textLength="24" lengthAdjust="spacingAndGlyphs">TERAS →</text></g>';
   if (!boot && App.up('neon')) g += '<rect x="374" y="144" width="452" height="74" rx="9" fill="none" stroke="#ff4fa3" stroke-width="4" opacity="' + (lit ? 1 : 0.6) + '"/>' + (lit ? '<rect x="370" y="140" width="460" height="82" rx="11" fill="none" stroke="#ff4fa3" stroke-width="10" opacity=".25"/>' : '');
   // motorbikes (more when popular), parked at the curb: drawn after the walkers so people pass behind them
   App._scooter = scooter; var own = !boot && App.sceneStaff ? App.sceneStaff('curb') : { g: '', w: 0 }; g += own.g;
@@ -5450,6 +5482,11 @@ App.cateringResolve = function (atDeadline) {
   App.render();
 };
 App.actions['svc.catering'] = function () { App.cateringResolve(false); };
+// still in the kitchen an hour before pick-up: the same question comes to you there
+App.cateringWatch = function () {
+  var s = App.state, c = s && s.catering; if (!c || s.phase !== 'pagi' || App.ui.modal || App.ui.screen === 'boot' || s.today.cateringDone || s.today.catAsk || s.clock < c.deadline - 60) return;
+  App.cateringAsk();
+};
 App.cateringMiss = function (c) { var s = App.state; return Object.keys(c.need).map(function (k) { var h = s.dishes[k] ? s.dishes[k].q : 0; return h < c.need[k] ? (c.need[k] - h) + ' ' + DATA.dishById[k].name.toLowerCase() : ''; }).filter(Boolean).join(' + '); };
 // v0.10 (owner): nothing about the order sits on the counter until an hour before pick-up. Then the client asks:
 // hand it over now, or later - and only then does the yellow button appear, so there is time to cook what is short.
@@ -5609,7 +5646,8 @@ App.APPS = [
 ];
 App.actions['phone.open'] = function (arg) {
   var p = String(arg || 'home').split(':'); arg = p[0]; if (p[1]) App.ui.tab[arg] = p[1];   // "dompet:utang" opens an app on one of its tabs
-  App.ui.phone = arg; if (arg === 'belanja') App.useCart('online'); App.render(); };
+  App.ui.phone = arg; if (arg === 'belanja') { App.useCart('online'); App.ui.ship = null; }   // the way of delivery is picked afresh each time
+  App.render(); };
 // v0.10: an app is on the home screen once it has something in it (day 1 shows six, not nine)
 App.appShown = function (id) { var s = App.state; return id === 'staf' ? s.level >= 3 || Object.keys(s.staff).length > 0 : id === 'warga' || id === 'kalender' ? s.day >= 2 || s.phase !== 'pagi' : true; };
 App.actions['phone.close'] = function () { App.ui.phone = null; App.render(); };
@@ -5731,6 +5769,7 @@ App.shipHtml = function () {
 App.actions['shop.ship'] = function (m) { if (DATA.SHIP[m]) { App.ui.ship = m; App.render(); } };
 App.actions['shop.src'] = function (ch) {
   if (!DATA.MARKETS[ch] || !App.marketOpen(ch).ok) return;
+  if (ch === 'online' && App.shopCh() !== 'online') App.ui.ship = null;   // coming from a market: the way of delivery is picked afresh
   App.ui.phone = ch === 'online' ? 'belanja' : 'm:' + ch; if (ch === 'online') App.ui.tab.belanja = 'beli';
   App.useCart(ch); App.applyPlan(); App.render();
 };
@@ -5779,8 +5818,13 @@ App.shopBody = function (ch) {
   html += '<!--FOOT--><div class="cart">' + App.verdictLine(ch) + '<div class="cart-t">' + (!Object.keys(cart).length ? 'Keranjang kosong' : Object.keys(cart).map(function (k) { return '<span class="ci">' + Art.ing(k) + DATA.ingById[k].name.split(' ')[0].toLowerCase() + ' ×' + cart[k] + '</span>'; }).join('')) + '</div><div class="cart-b mk">' + App.buyButton(ch, !Object.keys(cart).length) + '</div></div>';
   return html;
 };
-// cost per portion at today's cheapest price (weekly changes included), for the recipe cards and price lists
-App.dishCostNow = function (d) { var t = 0; Object.keys(d.ing || {}).forEach(function (k) { var ing = DATA.ingById[k]; t += d.ing[k] * App.packPrice(ing, ing.only || App.bestFor(k).ch) / ing.pack; }); return Engine.round(d.batch ? t / d.batch : t, 50); };
+// cost per portion at the ordinary price of the week: the cheaper shelf of the two shops, without the deals of a day or an
+// hour (weekend, evening markdown, promo), so a margin does not jump about
+App.dishCostNow = function (d) {
+  var s = App.state, t = 0;
+  Object.keys(d.ing || {}).forEach(function (k) { var ing = DATA.ingById[k], wk = (s.weekMods && s.weekMods[k]) || 1, sm = DATA.superMult(ing); t += d.ing[k] * Engine.round(ing.price * wk * (ing.only === 'super' ? sm : ing.only ? 1 : Math.min(1, sm)), 100); });
+  return Engine.round(d.batch ? t / d.batch : t, 50);
+};
 // where the shop button takes you, named after what is open now
 App.shopLabel = function () { return App.marketOpen('pasar').ok ? 'Ke pasar' : App.marketOpen('super').ok ? 'Supermarket' : 'Pesan antar'; };
 // straight to the shopping screen at the best place that is open (the pasar and the supermarket are still on the map as well)
@@ -5913,6 +5957,8 @@ App.actions['shop.buy'] = function (how) {
   if (!online) { var trip = App.up('motor') ? mk.motorMins : mk.mins; if (App.svc && App.svc.away) App.svc.away.owe = (App.svc.away.owe || 0) + trip; else s.clock += trip; App.useEnergy(App.up('motor') ? mk.motorEnergy : mk.energy); }
   if (ch === 'pasar' && Object.keys(c).some(function (k) { return c[k] >= mk.bulk; })) s.stats.borong = (s.stats.borong || 0) + 1;
   s.stats.shops = s.stats.shops || {}; s.stats.shops[ch] = (s.stats.shops[ch] || 0) + 1;
+  // for the evening report; what is bought after closing is for tomorrow and counts there
+  var m = App.mx(), book = s.phase === 'sore' ? (m.shopNext = m.shopNext || {}) : (s.today.shop = s.today.shop || {}); book[ch] = (book[ch] || 0) + cost; if (ong) book.ongkir = (book.ongkir || 0) + ong;
   App.ui.cart = {}; App.ui.plan = {}; App.ui.planKeys = []; App.sfx('coin');
   if (!online) { App.ui.phone = null; App.ui.screen = 'hub'; }   // you walk home with the shopping
   App.toast((later ? 'Pesanan dibayar ' + App.rp(cost) + '. Kurir tiba pukul ' + Engine.clock(s.inbound[s.inbound.length - 1].at) + '.' : (dawn ? 'Pesanan dicatat, tiba subuh' : online ? 'Kurir instan tiba, masuk gudang' : ch === 'super' ? 'Pulang dari supermarket' + (cut ? ' (bahan segar diskon: masak besok)' : '') : 'Pulang dari pasar') + ': −' + App.rp(cost)), 'good');
@@ -6177,6 +6223,7 @@ App.calInfo = function (d) {
   if (s.cateringNext && d === s.day + 1 || s.catering && d === s.day) out.push('Pesanan katering harus siap.');
   var sl = App.sale(d); if (sl) out.push(sl.off ? sl.name + ': Pesan antar −10%, Instan gratis ongkir.' : 'Jumat: Instan gratis ongkir.');
   if (Engine.dow(d) >= 5) out.push('Pasar −10%.');
+  if (App.mx().cel && App.mx().cel.due === d) out.push('Tenggat celengan: ' + App.celeng().name + '.');
   if (s.supplierDebt.amount > 0 && d === s.supplierDebt.dueDay) out.push('Jatuh tempo utang pemasok: ' + App.rp(s.supplierDebt.amount) + '.');
   return out;
 };
@@ -6198,6 +6245,7 @@ App.phoneViews.kalender = function () {
     var ev = App.seasonTags(d).concat(DATA.calendar(d, Engine.dateOf(d), month, Engine.dow(d), s).filter(function (e) { return e.tag; }).map(function (e) { return e.tag; }));
     if (s.cateringNext && d === s.day + 1 || s.catering && d === s.day) ev.push('Pesanan');
     if ((App.sale(d) || {}).off) ev.push('Promo');
+    if (App.mx().cel && App.mx().cel.due === d) ev.push('Tabung');
     if (s.supplierDebt.amount > 0 && d === s.supplierDebt.dueDay) ev.push('Tempo');   // short words: a cell is forty pixels wide
     ev = ev.filter(function (x, k) { return ev.indexOf(x) === k; });   // one tag once (17-an came from two tables)
     var puasa = ev.indexOf('Puasa') >= 0 || ev.indexOf('Puasa 1') >= 0; ev = ev.filter(function (x) { return x !== 'Puasa'; }); anyPuasa = anyPuasa || puasa;
@@ -6544,7 +6592,7 @@ App.fridgeOut = function (news) {
    pasar   fresh and cheapest; Sabtu-Minggu 10% off; walk-in deals (borong, tawar, the day after helping carry)
    super   packaged goods found nowhere else; dry goods at pasar price; fresh goods dearer until the 19.00 markdown
    online  both shops in one basket at the lower shelf price; the cost is the delivery (App.ship) */
-App.market = function (ch) { return ch === true ? 'online' : ch || 'pasar'; };
+App.market = function (ch) { return ch || 'pasar'; };
 App.soldAt = function (ing, ch) { return ch === 'online' || !ing.only || ing.only === ch; };
 App.onlyWhere = function (ing) { return ing.only === 'super' ? 'supermarket' : 'pasar'; };
 // Jumat: Instan is free. Tanggal kembar (8.8, 9.9 ... the date equals the month): Instan free and 10% off the whole order.
@@ -6604,7 +6652,7 @@ App.shipSub = function () { var c = App.ui.cart || {}, t = 0; Object.keys(c).for
 // one way of delivery for a basket worth `sub`: what it costs, when it arrives, and why it cannot be picked
 App.shipInfo = function (mode, sub) {
   var s = App.state, d = DATA.SHIP[mode], deni = App.hasStaff('deni'), sale = App.sale(), o = { mode: mode, name: d.name, fee: 0, ok: true };
-  if (mode === 'sepeda') { o.fee = deni || sub >= d.free ? 0 : d.fee; o.dawn = s.phase === 'sore'; o.mins = deni ? 30 : d.mins; o.eta = o.dawn ? 'tiba subuh' : '±' + o.mins + ' mnt'; o.head = o.fee ? App.rpk(o.fee) : 'Gratis'; o.line = o.eta + (o.fee ? ' · gratis mulai ' + App.rpk(d.free) : ''); }
+  if (mode === 'sepeda') { var free = deni ? d.free / 2 : d.free; o.fee = sub >= free ? 0 : d.fee; o.dawn = s.phase === 'sore'; o.mins = deni ? 30 : d.mins; o.eta = o.dawn ? 'tiba subuh' : '±' + o.mins + ' mnt'; o.head = o.fee ? App.rpk(o.fee) : 'Gratis'; o.line = o.eta + (o.fee ? ' · gratis mulai ' + App.rpk(free) : ''); }
   else if (mode === 'kargo') { o.dawn = true; o.eta = 'tiba subuh'; o.ok = sub >= d.min; o.head = '−' + Math.round(d.off * 100) + '%'; o.line = o.ok ? 'gratis ongkir · tiba subuh' : 'belanja mulai ' + App.rpk(d.min); }
   else { o.fee = sale ? 0 : deni ? Engine.round(d.fee / 2, 500) : d.fee; o.eta = 'langsung tiba'; o.head = o.fee ? App.rpk(o.fee) : 'Gratis'; o.line = o.eta; }
   return o;
@@ -6744,7 +6792,7 @@ App.seasonMorning = function (news, pending) {
     news.push('<b>17 Agustus!</b> Lomba di gang; siang nanti ramai.');
     var tyear = se.year + 1, firstT = !s.flags.tumpeng;   // every year Pak RT orders again; the recipe only comes the first time
     if (s.flags.tumpengY !== tyear) pending.push({ title: 'Pak RT pesan nasi kuning', stack: true, html: '<p>"Untuk syukuran 17-an di balai, bisa bikinkan <b>nasi kuning 20 porsi</b>? Diambil pukul 11.30. Saya bayar Rp240.000."</p>' + (firstT ? '<p class="dim">Resep nasi kuning dari Pak RT ikut diberikan.</p>' : ''),
-      buttons: [{ label: 'Siap, Pak RT!', fn: function () { s.flags.tumpeng = 1; s.flags.tumpengY = tyear; if (s.recipes.indexOf('nasi_kuning') < 0) s.recipes.push('nasi_kuning'); s.catering = { client: 'Syukuran 17-an Pak RT', n: 20, need: { nasi_kuning: 20 }, pay: 240000, deadline: 11 * 60 + 30, lauk: 'nasi_kuning' }; App.toast('Masak nasi kuning (butuh santan & bumbu) sebelum 11.30.', 'good'); App.save(); App.render(); } },
+      buttons: [{ label: 'Siap, Pak RT!', fn: function () { s.flags.tumpeng = 1; s.flags.tumpengY = tyear; if (s.recipes.indexOf('nasi_kuning') < 0) s.recipes.push('nasi_kuning'); s.catering = { client: 'Syukuran 17-an Pak RT', n: 20, need: { nasi_kuning: 20 }, pay: 240000, deadline: 11 * 60 + 30, lauk: 'nasi_kuning' }; App.save(); App.render(); App.cateringCard(s.catering, 'Hari ini. Butuh santan dan bumbu'); } },
         { label: 'Maaf Pak, tidak sanggup', cls: 'd', fn: function () { s.flags.tumpeng = s.flags.tumpeng || 2; s.flags.tumpengY = tyear; if (s.recipes.indexOf('nasi_kuning') < 0) s.recipes.push('nasi_kuning'); App.toast('"Tidak apa-apa. Resepnya tetap buat kamu ya."', 'info'); } }] });
   }
   if (se.ramadan) {
@@ -7365,12 +7413,13 @@ App.chalkLines = function () {
 App.on('scene', function (o) {
   var s = App.state; if (!s || o.boot) return '';
   var se = App.season(), g = '', t = s.today, i;
-  // sidewalk chalkboard: today's andalan, paket and the cheapest plate
-  var lines = App.chalkLines();
+  // sidewalk chalkboard: today's andalan, paket and the cheapest plate (it stands by the door: passers-by walk in front of it)
+  var lines = o.back ? App.chalkLines() : [];
   if (lines.length) {
-    g += '<g class="chalk" transform="translate(694 392) scale(.64)"><ellipse cx="55" cy="114" rx="56" ry="4" fill="#000" opacity=".22"/><path d="M6 113L18 0h74l12 113" stroke="#6b4a2a" stroke-width="5" fill="none"/><rect x="12" y="4" width="86" height="64" rx="3" fill="#1f2a24" stroke="#7a5530" stroke-width="4"/>' +
+    g += '<g class="chalk" transform="translate(698 416) scale(.52)"><ellipse cx="55" cy="114" rx="56" ry="4" fill="#000" opacity=".22"/><path d="M6 113L18 0h74l12 113" stroke="#6b4a2a" stroke-width="5" fill="none"/><rect x="12" y="4" width="86" height="64" rx="3" fill="#1f2a24" stroke="#7a5530" stroke-width="4"/>' +
       lines.slice(0, 3).map(function (l, k) { var tx = l[0].length > 13 ? l[0].slice(0, 12) + '…' : l[0]; return '<text x="55" y="' + (24 + k * 19) + '" text-anchor="middle" font-size="14" font-weight="700" font-family="Barlow Condensed,Arial Narrow,sans-serif" fill="' + l[1] + '">' + App.esc(tx) + '</text>'; }).join('') + '</g>';
   }
+  if (o.back) return g;
   // 17 Agustus: red-white bunting and a flag
   if (se.bendera) {
     for (i = 0; i < 22; i++) { var x = 240 + i * 33; g += '<path d="M' + x + ' 222l16 0-8 16z" fill="' + (i % 2 ? '#fff' : '#d4281c') + '"/>'; }
@@ -7405,21 +7454,23 @@ App.sceneFig = function (x, y, sc, a, o) {
   var legs = !o.legs ? '' : a.style === 'hijab' ? '<path d="M-14 38h28l3 52h-34z" fill="#3d4350"/><ellipse cx="-6" cy="92" rx="6.5" ry="2.6" fill="#1a1a1a"/><ellipse cx="6" cy="92" rx="6.5" ry="2.6" fill="#1a1a1a"/>'
     : '<rect x="-12" y="36" width="24" height="18" rx="5" fill="#2f3640"/><rect x="-11" y="48" width="9.5" height="42" rx="3.5" fill="#2f3640"/><rect x="1.5" y="48" width="9.5" height="42" rx="3.5" fill="#2f3640"/><ellipse cx="-6.5" cy="92" rx="6.5" ry="2.6" fill="#1a1a1a"/><ellipse cx="6.5" cy="92" rx="6.5" ry="2.6" fill="#1a1a1a"/>';
   return '<g class="' + (o.cls || 'fig') + '" transform="translate(' + x + ' ' + y + ') scale(' + sc + ')">' + legs + '<path d="M-19 40q0-28 19-28t19 28z" fill="' + a.shirt + '"/>' +
-    (o.apron ? '<path d="M-10 40v-20h20v20z" fill="#f1eee6"/><path d="M-10 20q10 5 20 0" stroke="#d9d2c0" stroke-width="1.4" fill="none"/>' + (o.legs ? '<path d="M-12 38h24l2 22h-28z" fill="#f1eee6"/><path d="M-12.5 39h25" stroke="#d9d2c0" stroke-width="1.6"/>' : '') : '') + head +
+    // a terracotta apron (cream vanished into the wall tiles), arms at the sides and hands in work gloves
+    (o.apron ? '<path d="M-10 40v-20h20v20z" fill="#b5562a"/><path d="M-10 20q10 5 20 0" stroke="#8a3f1e" stroke-width="1.4" fill="none"/><path d="M-7 20L-4 12M7 20L4 12" stroke="#8a3f1e" stroke-width="1.6"/>' + (o.legs ? '<path d="M-12 38h24l2 22h-28z" fill="#b5562a"/><path d="M-12.500 39h25" stroke="#8a3f1e" stroke-width="1.6"/><rect x="-5" y="44" width="10" height="7" rx="1.5" fill="none" stroke="#8a3f1e" stroke-width="1.2"/>' : '') : '') +
+    '<path d="M-15.500 20q-5.500 8-2 16" stroke="' + a.shirt + '" stroke-width="6.4" fill="none" stroke-linecap="round"/><path d="M15.500 20q5.500 8 2 16" stroke="' + a.shirt + '" stroke-width="6.4" fill="none" stroke-linecap="round"/><path d="M-15.500 20q-5.500 8-2 16M15.500 20q5.500 8 2 16" stroke="#000" stroke-width="6.4" fill="none" stroke-linecap="round" opacity=".1"/>' +
+    [-1, 1].map(function (d) { return '<g transform="translate(' + d * 17.500 + ' 39.500) scale(' + d + ' 1)"><rect x="-4.200" y="-5.500" width="8.400" height="3.200" rx="1.2" fill="#e2b93b"/><path d="M-4-3h8q.8 4.500-.6 7.500-1.400 2.300-3.400 2.300t-3.400-2.300q-1.400-3-.6-7.500z" fill="#f2cf4e"/><path d="M-4-.500q-2.600 1-2.200 3.600.4 1.500 2 .9" fill="#f2cf4e"/><path d="M-1.300 2.500v3.500M1.300 2.500v3.500" stroke="#c79a22" stroke-width=".8" stroke-linecap="round"/></g>'; }).join('') + head +
     '<circle cx="-3.2" cy="0" r="1.1" fill="#2a1a10"/><circle cx="3.2" cy="0" r="1.1" fill="#2a1a10"/><path d="M-3 5q3 2.4 6 0" stroke="#7a3a2a" stroke-width="1.1" fill="none"/>' + (o.extra || '') + '</g>';
 };
 App.scenePlayer = function (o) {
   var s = App.state; if (!s || o.boot || s.phase === 'sore') return '';
   return App.sceneFig(738, 359, 0.88, App.playerAv(), { apron: 1, cls: 'fig me', legs: 1 });   // v0.9: 0.88 — a head is no longer as wide as a table
 };
-// hired staff, the radio, your motor and the state of the pavement, drawn into the warteg scene (they cost money: you should see them)
+// hired staff, your motor and the state of the pavement, drawn into the warteg scene
 App.sceneStaff = function (spot) {
   var s = App.state, here = s.phase !== 'sore', g = '';
   var fig = function (id, x, y, sc, o) { o = o || {}; o.cls = 'staff s-' + id; o.legs = spot === 'inside' || !!o.legs; if (spot === 'inside') o.apron = 1; return App.sceneFig(x, y, sc, DATA.staffById[id].av, o); };
   if (spot === 'inside') {
     if (here && App.hasStaff('salsa')) g += fig('salsa', 682, 359, 0.88) + '<rect x="670" y="387" width="24" height="11" rx="1.5" fill="#3a3f46"/><rect x="673" y="389.5" width="10" height="5" fill="#9fe39a"/>';   // the cash box on her table   // at the cash box
     if (here && App.hasStaff('rizky')) g += fig('rizky', 794, 359, 0.88) + '<ellipse cx="794" cy="396" rx="13" ry="3" fill="#c9ced2"/><ellipse cx="790" cy="393.5" rx="5" ry="2.4" fill="#f4f1ea"/><ellipse cx="799" cy="394" rx="4" ry="2.4" fill="#c8842e"/>';   // a tray on his table   // with a tray
-    if (App.up('radio')) g += '<g class="radio"><rect x="716" y="290" width="26" height="13" rx="3" fill="#7a4a2a"/><circle cx="723" cy="296.5" r="4" fill="#2b2f36"/><rect x="730" y="293" width="9" height="2" fill="#f5c518"/><rect x="730" y="297" width="9" height="2" fill="#f5c518"/><path d="M738 290l6-9" stroke="#2b2f36" stroke-width="1.4"/></g>';
   } else if (spot === 'case') {
     if (here && App.hasStaff('wati') && !(App.season().ramadan && s.flags.tirai !== false && s.clock < 17 * 60 + 45)) g += '<clipPath id="wclip"><rect x="300" y="262" width="310" height="156"/></clipPath><g clip-path="url(#wclip)">' + fig('wati', 548, 318, 1.1, { apron: 1, legs: 1 }) + '</g>';   // Bu Wati behind the glass: the same whole figure as everybody else (hips, legs, apron) — a plain column under her shoulders read as a pillar. She stands between two trays; shelves and trays are drawn in front of her
   } else if (spot === 'curb') {
@@ -8024,11 +8075,34 @@ App.STAFF_SCENE = {
   salsa: ['"Kak, boleh saya hias meja kasir? Biar pelanggan betah bayar, hehe."', ['Boleh, ini Rp30.000 buat hiasannya', 30000, 18, 'Meja kasir jadi penuh bunga plastik dan stiker. Pelanggan senyum-senyum.'], ['"Biar polos saja."', 0, -3, '"Oke, Kak." Salsa merapikan uang receh.']],
   deni: ['"Bos, motor saya mogok terus. Kalau diservis Rp80.000, antaran pasti lancar."', ['Bayari servis Rp80.000', 80000, 25, 'Sore itu motor Deni berbunyi halus. Dia mengacungkan jempol dari jalan.'], ['"Sabar dulu ya, Den."', 0, -6, 'Deni mendorong motornya sampai ujung gang.']]
 };
-App.CELENG = [{ id: 'sekolah', name: 'Biaya sekolah Wawan', target: 1500000, who: 'agus', end: '"Kak… SPP-ku lunas setahun?" Wawan memelukmu sampai sesak.' }, { id: 'rumah', name: 'Perbaiki atap rumah Ibu', target: 3000000, who: 'ibu', end: 'Hujan pertama tanpa ember di ruang tamu. Ibu menatap plafon lama sekali.' }, { id: 'umrah', name: 'Umrah Ibu', target: 8000000, who: 'ibu', end: 'Ibu melambaikan tangan dari bus rombongan. "Doakan Ibu sampai, Nak."' }];
+// v0.10: one goal at a time, each opened by a chapter and due on a day (the family needs it by then). A goal that is missed
+// gives the money back and returns ten days later; nothing is lost but time.
+App.CELENG = [
+  { id: 'sekolah', name: 'Biaya sekolah Wawan', target: 1500000, who: 'agus', bab: 2, days: 21, ask: 'Kak… SPP semester depan Rp1.500.000. Batas bayarnya {tgl}.', end: '"Kak… SPP-ku lunas setahun?" Wawan memelukmu sampai sesak.' },
+  { id: 'rumah', name: 'Perbaiki atap rumah Ibu', target: 3000000, who: 'ibu', bab: 3, days: 30, ask: 'Atap ruang tamu bocor lagi, Nak. Tukangnya bisa mulai {tgl}, sebelum hujan makin sering.', end: 'Hujan pertama tanpa ember di ruang tamu. Ibu menatap plafon lama sekali.' },
+  { id: 'umrah', name: 'Umrah Ibu', target: 8000000, who: 'ibu', bab: 4, days: 45, ask: 'Rombongan pengajian berangkat umrah. Pelunasannya paling lambat {tgl}. Ibu cuma cerita, Nak.', end: 'Ibu melambaikan tangan dari bus rombongan. "Doakan Ibu sampai, Nak."' }
+];
 App.celeng = function () { var m = App.mx(); return m.cel ? App.CELENG.filter(function (c) { return c.id === m.cel.id; })[0] : null; };
-App.actions['cel.pick'] = function (id) { var m = App.mx(); if (m.cel) return; m.cel = { id: id, saved: 0 }; App.jot('Mulai menabung: ' + App.celeng().name); App.save(); App.render(); };
-// a way back: the money returns and another goal can be chosen
-App.actions['cel.back'] = function () { var m = App.mx(), c = App.celeng(); if (!c) return; if (m.cel.saved) App.earn(m.cel.saved, 'Celengan diambil: ' + c.name); m.cel = null; App.save(); App.render(); };
+// the goal that comes next (whether or not its chapter has come)
+App.celNext = function () { var m = App.mx(); return App.CELENG.filter(function (c) { return (m.celDone || []).indexOf(c.id) < 0; })[0] || null; };
+App.celOpen = function () { var s = App.state, m = App.mx(), c = App.celNext(); return !m.cel && c && s.chapter >= c.bab && s.day >= (m.celWait || 0) ? c : null; };
+App.actions['cel.start'] = function () { var s = App.state, m = App.mx(), c = App.celOpen(); if (!c) return; m.cel = { id: c.id, saved: 0, due: s.day + c.days }; App.jot('Mulai menabung: ' + c.name + ' (sampai ' + App.dateShort(m.cel.due) + ')'); App.save(); App.render(); };
+// a way back: the money returns to the till; the goal and its day stay
+App.actions['cel.back'] = function () { var m = App.mx(), c = App.celeng(); if (!c || !m.cel.saved) return; App.earn(m.cel.saved, 'Celengan diambil: ' + c.name); m.cel.saved = 0; App.save(); App.render(); };
+App.on('morning', function (news) {
+  var s = App.state, m = App.mx(), c = App.celeng(), day = s.day;
+  if (c && !m.cel.due) m.cel.due = day + c.days;               // a goal picked before goals had a day
+  if (c && day > m.cel.due) {
+    if (m.cel.saved) App.earn(m.cel.saved, 'Celengan kembali: ' + c.name);
+    news.push('<b>' + c.name + '</b>: tenggatnya lewat.' + (m.cel.saved ? ' Tabungan ' + App.rp(m.cel.saved) + ' kembali ke kas.' : '') + ' Bisa dicoba lagi sepuluh hari lagi.');
+    App.addRel(c.who, -3); m.cel = null; m.celWait = day + 10; return;
+  }
+  if (c && (m.cel.due - day === 3 || m.cel.due === day)) news.push('<b>' + c.name + '</b>: ' + (m.cel.due === day ? 'hari terakhir' : 'tiga hari lagi') + ', kurang ' + App.rp(c.target - m.cel.saved) + '.');
+  var o = App.celOpen(); if (!o || day < 4 || s.today.libur || day < (m.celAskAt || 0)) return;
+  var n = DATA.npcById[o.who];
+  App.offer({ prio: 5, mark: function () { m.celAskAt = day + 7; }, title: o.name, stack: true, vn: { av: n.av, name: n.name, text: App.esc('"' + o.ask.replace('{tgl}', App.dateShort(day + o.days)) + '"'), res: [App.rp(o.target), o.days + ' hari', App.CEL_GIFT[o.id]] },
+    buttons: [{ label: 'Mulai menabung', fn: function () { App.actions['cel.start'](); } }, { label: 'Belum sanggup', sub: ' (bisa mulai kapan saja di Dompet)', cls: 'd' }] });
+});
 App.actions['cel.put'] = function (n) {
   var s = App.state, m = App.mx(), c = App.celeng(); if (!c) return; n = Math.min(+n, c.target - m.cel.saved);
   if (n <= 0 || !App.spend(n, 'Celengan: ' + c.name)) return;
@@ -8066,9 +8140,6 @@ App.on('morning', function (news) {
   Object.keys(s.staff).forEach(function (id) { s.staff[id].days = (s.staff[id].days || 0) + 1; });
   for (var i = m.pagesSeen || 0; i < Math.min(s.pages || 0, App.WARISAN.length); i++) news.push('Halaman buku Bapak: <b>' + DATA.dishById[App.WARISAN[i]].name + '</b> kini pakai bumbu Bapak: mutu naik, lebih dicari.');
   m.pagesSeen = s.pages || 0;
-  [[50, 'Warga memasang lampu hias di depan warteg. "Biar pelanggan tidak gelap-gelapan."'], [70, 'Ibu-ibu PKK menaruh pot bunga di jendela warteg.'], [85, 'Gang kita menang lomba kebersihan kelurahan. Spanduknya dipasang di depan warteg.']].forEach(function (k) {
-    if (s.rep.warga >= k[0] && !m.seen['kmp' + k[0]]) { m.seen['kmp' + k[0]] = day; news.push(k[1]); }
-  });
   if (busy) return;
   App.mintaMorning(news);
   if (App.lombaDay(day + 7)) news.push('<b>Lomba masak antarwarteg</b> Sabtu depan. Juri kali ini suka masakan <b>' + App.lombaTema(day + 7)[0] + '</b>.');
@@ -8182,15 +8253,6 @@ App.epilogueHtml = function () {
   return '<div class="epi">' + list.map(function (n) { var r = s.npcs[n.id].rel; return '<p><b>' + n.name + '</b> ' + (r >= 80 ? 'masih makan di meja yang sama tiap hari, dan menyebutmu keluarga.' : r >= 55 ? 'selalu mampir kalau lewat, dan membawa teman baru.' : r >= 30 ? 'tetap langganan, walau jarang banyak bicara.' : 'kadang lewat dan mengangguk dari jauh.') + '</p>'; }).join('') + '</div>';
 };
 // 18 + 28. what a good name in the gang looks like from the street
-App.on('scene', function (o) {
-  var g = '', s = App.state; if (!s || o.boot || !s.more) return g;
-  var w = s.rep.warga, m = s.more, lit = o.night;
-  // everything sits between x=500 and x=820: the part of the street an upright phone shows
-  if (w >= 50) g += '<g><path d="M500 300q160 14 320 0" stroke="#3d4247" stroke-width="1.6" fill="none"/>' + [520, 580, 640, 700, 760, 805].map(function (x, i) { var y = 302 + Math.sin((x - 500) / 320 * Math.PI) * 9; return '<circle cx="' + x + '" cy="' + (y + 4).toFixed(1) + '" r="4.2" fill="' + (lit ? ['#ffe9a8', '#ffd0a0', '#fff3c4'][i % 3] : '#d9dcdf') + '"/>' + (lit ? '<circle cx="' + x + '" cy="' + (y + 4).toFixed(1) + '" r="13" fill="#ffe9a8" opacity=".22"/>' : ''); }).join('') + '</g>';
-  if (w >= 70 || (m.bakti && s.day - m.bakti < 7)) g += [528, 560, 592].map(function (x, i) { return '<g transform="translate(' + x + ' 405)"><path d="M-8 4h16l-2 10h-12z" fill="#b5653a"/><rect x="-9" y="2" width="18" height="4" rx="1.5" fill="#c97a4a"/><circle cx="-4" cy="-3" r="5" fill="#3f8f3f"/><circle cx="4" cy="-4" r="5.5" fill="#4aa04a"/><circle cx="0" cy="-8" r="4.5" fill="#57b157"/><circle cx="' + (i - 1) * 2 + '" cy="-7" r="2.4" fill="' + ['#e2574b', '#f6c21c', '#e96a9a'][i] + '"/><circle cx="5" cy="-2" r="2" fill="' + ['#f6c21c', '#e96a9a', '#e2574b'][i] + '"/></g>'; }).join('');
-  if (w >= 85) g += '<g><rect x="662" y="231" width="156" height="20" rx="2" fill="#c8251d"/><rect x="662" y="231" width="156" height="20" rx="2" fill="none" stroke="#fbfaf5" stroke-width="1.5"/><text x="740" y="245" font-size="10.5" font-weight="700" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" textLength="140" lengthAdjust="spacingAndGlyphs">GANG JUARA BERSIH</text></g>';
-  return g;
-});
 // 30. something from an earlier game for a new slot
 App.heirloomOffer = function () {
   var s = App.state, m = App.mx(), has = false; if (m.flags.heir || s.day > 1) return;
@@ -8213,9 +8275,11 @@ App.actions['cab.andalan'] = function (id) { var c = App.state.cabang; if (!c) r
 (function () {
   var V = App.phoneViews, staf = V.staf, harga = V.harga, stat = V.statistik, panduan = V.panduan;
   App.planHtml = function () {
-    var s = App.state, m = App.mx(), c = App.celeng(), out = '<div class="sec">Celengan keluarga</div><p class="dim small">Menabung untuk keluarga. Tiap celengan penuh memberi hadiah tetap.</p>' + (m.celDone || []).map(function (id) { var x = App.CELENG.filter(function (y) { return y.id === id; })[0]; return x ? '<div class="news good">✓ ' + x.name + ' · ' + App.CEL_GIFT[id] + '</div>' : ''; }).join('');
-    if (c) out += '<div class="news"><b>' + c.name + '</b> — ' + App.rp(m.cel.saved) + ' dari ' + App.rp(c.target) + '<small class="dim" style="display:block">Hadiah: ' + App.CEL_GIFT[c.id] + '</small><div class="meter"><div class="xp" style="width:' + (m.cel.saved / c.target * 100) + '%"></div></div><div class="cart-b top"><button class="pill y" data-act="cel.put" data-arg="50000"' + (s.cash < 50000 ? ' disabled' : '') + '>Setor Rp50.000</button><button class="pill y" data-act="cel.put" data-arg="250000"' + (s.cash < 250000 ? ' disabled' : '') + '>Setor Rp250.000</button></div><button class="pill d wide" data-act="cel.back">' + (m.cel.saved ? 'Ambil kembali ' + App.rp(m.cel.saved) : 'Ganti tujuan') + '</button></div>';
-    else { var left = App.CELENG.filter(function (x) { return (m.celDone || []).indexOf(x.id) < 0; }); out += left.length ? '<div class="cart-b top cel">' + left.map(function (x) { return '<button class="pill d" data-act="cel.pick" data-arg="' + x.id + '">' + x.name + ' · ' + App.rp(x.target) + '<small>' + App.CEL_GIFT[x.id] + '</small></button>'; }).join('') + '</div>' : '<div class="news good">Semua celengan sudah penuh. Ibu bangga.</div>'; }
+    var s = App.state, m = App.mx(), c = App.celeng(), out = '<div class="sec">Celengan keluarga</div><p class="dim small">Satu tujuan tiap bab, ada tenggatnya. Penuh tepat waktu = hadiah tetap.</p>' + (m.celDone || []).map(function (id) { var x = App.CELENG.filter(function (y) { return y.id === id; })[0]; return x ? '<div class="news good">✓ ' + x.name + ' · ' + App.CEL_GIFT[id] + '</div>' : ''; }).join('');
+    if (c) { var left = m.cel.due - s.day; out += '<div class="news"><b>' + c.name + '</b> — ' + App.rp(m.cel.saved) + ' dari ' + App.rp(c.target) + '<small class="' + (left <= 3 ? 'warn' : 'dim') + '" style="display:block">Sampai ' + App.dateShort(m.cel.due) + ' (' + (left > 0 ? left + ' hari lagi' : 'hari terakhir') + ') · ' + App.CEL_GIFT[c.id] + '</small><div class="meter"><div class="xp" style="width:' + (m.cel.saved / c.target * 100) + '%"></div></div><div class="cart-b top"><button class="pill y" data-act="cel.put" data-arg="50000"' + (s.cash < 50000 ? ' disabled' : '') + '>Setor Rp50.000</button><button class="pill y" data-act="cel.put" data-arg="250000"' + (s.cash < 250000 ? ' disabled' : '') + '>Setor Rp250.000</button></div>' + (m.cel.saved ? '<button class="pill d wide" data-act="cel.back">Ambil kembali ' + App.rp(m.cel.saved) + '</button>' : '') + '</div>'; }
+    else { var nx = App.celNext(), can = App.celOpen();
+      out += !nx ? '<div class="news good">Semua celengan sudah penuh. Ibu bangga.</div>'
+        : '<div class="row r3' + (can ? '' : ' dimrow') + '"><div class="th">' + Art.obj(can ? 'coin' : 'lock') + '</div><div><b>' + nx.name + ' · ' + App.rp(nx.target) + '</b><small>' + App.CEL_GIFT[nx.id] + '. ' + (can ? nx.days + ' hari sejak mulai.' : s.chapter < nx.bab ? 'Terbuka di Bab ' + nx.bab + '.' : 'Bisa dicoba lagi ' + App.dateShort(m.celWait) + '.') + '</small></div>' + (can ? '<button class="pill y" data-act="cel.start">Mulai</button>' : '') + '</div>'; }
     if (m.arisan) out += '<div class="news">Arisan RT: minggu <b>' + m.arisan.week + ' dari 8</b>, setor Rp50.000 tiap Senin.' + (m.arisan.week >= m.arisan.turn ? ' Giliranmu sudah keluar.' : ' Giliranmu belum keluar.') + '</div>';
     if (m.standing || m.flags.stdAsked) out += '<div class="sec">Pesanan tetap</div><div class="row r3' + (m.standing ? ' own' : '') + '"><div class="th">' + Art.obj('box') + '</div><div><b>Pesanan tetap Jumat</b><small>10 porsi untuk kantor Mbak Nisa, diambil 11.00.</small></div><button class="pill ' + (m.standing ? 'y' : 'd') + '" data-act="std.toggle">' + (m.standing ? 'Jalan' : 'Mulai') + '</button></div>';
     return out + App.berkahHtml();
@@ -8676,10 +8740,6 @@ App.decorList = function () {
 };
 App.on('comfort', function () { return DATA.DECOR.filter(function (d) { return d.nyaman && App.hasDecor(d.id); }).length; });
 App.kursusCost = function () { return Math.min(400000, 100000 + 25000 * App.state.level); };
-App.on('scene', function (o) {
-  var g = '', s = App.state; if (!s || o.boot || !s.more || !s.more.titip) return g;
-  return g + s.more.titip.in.slice(0, 3).map(function (id, i) { var x = App.titipById(id); if (!x) return ''; return '<g transform="translate(' + (470 + i * 19) + ' 399)"><rect x="-6" y="-8" width="12" height="16" rx="3" fill="#e4f1f4"/><rect x="-5" y="-1" width="10" height="8" rx="2" fill="' + x.col[0] + '"/><rect x="-7" y="-11" width="14" height="4" rx="1.5" fill="#d6453d"/></g>'; }).join('');
-});
 
 /* ---------- screens ---------- */
 (function () {
@@ -8983,7 +9043,7 @@ App.camilanOrder = function () {
   var d = Engine.pick(s, ds), n = d.batch * 2, need = {}; need[d.id] = n;
   var c = { client: 'Kantin SD Negeri 03', n: n, need: need, pay: Engine.round(n * s.prices[d.id] * 1.2, 1000), deadline: 9 * 60 + 30, lauk: d.id };
   return { title: 'Pesanan kantin sekolah', stack: true, html: '<p><b>Kantin SD Negeri 03</b> memesan <b>' + n + ' ' + d.name.toLowerCase() + '</b> untuk <b>besok</b>, diambil pukul 09.30.</p><p>Bayaran: <b class="good">' + App.rp(c.pay) + '</b></p>',
-    buttons: [{ label: 'Terima pesanan', fn: function () { s.cateringNext = c; App.save(); App.render(); } }, { label: 'Tolak', cls: 'd' }] };
+    buttons: [{ label: 'Terima pesanan', fn: function () { s.cateringNext = c; App.save(); App.render(); App.cateringCard(c, 'Besok'); } }, { label: 'Tolak', cls: 'd' }] };
 };
 
 /* ---------- a regular misses a dish: have it on the counter the next day and they remember ---------- */
@@ -9086,20 +9146,10 @@ App.on('morning', function (news) {
   news.push('Bu Sum (pasar): "Besok ' + Object.keys(m.nextWeek).map(function (k) { return DATA.ingById[k].name.toLowerCase() + (m.nextWeek[k] > 1 ? ' naik' : ' turun'); }).join(', ') + '."');
 });
 
-/* ---------- what you bought shows on the street: taplak, sendok & tisu, piring, lampu, papan pesanan ---------- */
+/* ---------- the one small purchase that shows: tablecloths (the rest of the perabot works unseen, the street was getting crowded) ---------- */
 App.on('scene', function (o) {
-  var g = '', s = App.state; if (!s || o.boot) return g;
-  var nT = Math.min(3 + App.up('meja'), 4), i, x;
-  for (i = 0; i < nT; i++) {
-    x = 660 + i * 56;
-    if (App.hasDecor('taplak')) g += '<path d="M' + (x - 1) + ' 397h46v8l-5 4-6-4-6 4-6-4-6 4-6-4-6 4-5-4z" fill="#f3efe6"/><path d="M' + (x + 8) + ' 397v10M' + (x + 22) + ' 397v10M' + (x + 36) + ' 397v10" stroke="#c0392b" stroke-width="2.4" opacity=".75"/>';
-    if (App.hasDecor('piring')) g += '<ellipse cx="' + (x + 20) + '" cy="396.5" rx="7" ry="1.8" fill="#fbfaf5"/><ellipse cx="' + (x + 20) + '" cy="395" rx="7" ry="1.8" fill="#fff"/>';
-    if (App.hasDecor('tisu')) g += '<rect x="' + (x + 14) + '" y="388" width="6" height="8" rx="1.2" fill="#3f7fd1"/><path d="M' + (x + 15.5) + ' 388v-5M' + (x + 18.5) + ' 388v-4" stroke="#dfe5e8" stroke-width="1.2"/>';
-  }
-  if (App.hasDecor('lampu')) g += [692, 776].map(function (lx) { return '<path d="M' + lx + ' 266v52" stroke="#3d4247" stroke-width="1.4"/><path d="M' + (lx - 8) + ' 326q8-14 16 0z" fill="#b5653a"/><circle cx="' + lx + '" cy="327" r="3.6" fill="#ffe2a0"/>' + (o.night ? '<circle cx="' + lx + '" cy="330" r="22" fill="#ffd98a" opacity=".2"/>' : ''); }).join('');
-  if (App.up('wastafel')) g += '<g transform="translate(622 384)"><rect x="6" y="-12" width="10" height="3" fill="#8a9299"/><rect x="10" y="-12" width="2.4" height="10" fill="#8a9299"/><path d="M0 0h22l-3 8H3z" fill="#fbfaf5"/><rect x="0" y="-1" width="22" height="2.4" fill="#dfe5e8"/><rect x="8.5" y="8" width="5" height="37" fill="#c3c9ce"/></g>';
-  if (App.up('dispenser')) g += '<g transform="translate(636 350)"><rect x="-3" y="13" width="30" height="3" fill="#6e4520"/><path d="M1 13V5q5-5 11 0v8z" fill="#c98f3a"/><path d="M12 7l5-3" stroke="#c98f3a" stroke-width="2" fill="none"/><rect x="4" y="0" width="5" height="2.5" rx="1" fill="#3d4247"/><rect x="17" y="7" width="4" height="6" fill="#eef4f7"/><rect x="22" y="7" width="4" height="6" fill="#eef4f7"/></g>';
-  if (App.up('papan')) g += '<g transform="translate(796 330)"><rect width="22" height="28" rx="1.5" fill="#6e4520"/><rect x="2" y="2" width="18" height="24" rx="1" fill="#24402f"/><path d="M5 8h12M5 13h9M5 18h11M5 22h7" stroke="#e9e6dc" stroke-width="1.3" opacity=".8"/></g>';
+  var g = '', s = App.state; if (!s || o.boot || !o.back || !App.hasDecor('taplak')) return g;
+  for (var i = 0, nT = Math.min(3 + App.up('meja'), 4); i < nT; i++) { var x = 660 + i * 56; g += '<path d="M' + (x - 1) + ' 397h46v8l-5 4-6-4-6 4-6-4-6 4-6-4-6 4-5-4z" fill="#f3efe6"/><path d="M' + (x + 8) + ' 397v10M' + (x + 22) + ' 397v10M' + (x + 36) + ' 397v10" stroke="#c0392b" stroke-width="2.4" opacity=".75"/>'; }
   return g;
 });
 
@@ -9668,7 +9718,7 @@ App.KENAL = [
   { id: 'paket', text: 'Pasang satu paket (HP → Menu → Paket & promo)', hint: 'Paket laku kalau isinya lengkap di etalase.', can: function (s) { return s.day >= 3; }, ok: function (s) { return Object.keys(s.policy.paket || {}).some(function (p) { return s.policy.paket[p]; }); } },
   { id: 'super', text: 'Belanja di supermarket', hint: 'Mie, kopi sachet, susu cuma di sini. Setelah 19.00 bahan segar −30%.', can: function (s) { return s.level >= 3 || s.day >= 5; }, ok: function (s) { return (s.stats.shops || {}).super; } },
   { id: 'kerja', text: 'Ambil kerja sampingan sore', hint: 'Sore, setelah tutup: uang tambahan, kadang kenalan baru.', can: function (s) { return s.day >= 4; }, ok: function (s) { return s.stats.gigs > 0; } },
-  { id: 'celengan', text: 'Setor ke celengan (HP → Dompet → Rencana)', hint: 'Tiap celengan penuh memberi hadiah tetap.', can: function (s) { return s.day >= 6; }, ok: function (s) { var m = App.mx(); return (m.cel && m.cel.saved > 0) || (m.celDone || []).length > 0; } }
+  { id: 'celengan', text: 'Setor ke celengan (HP → Dompet → Rencana)', hint: 'Penuh sebelum tenggat = hadiah tetap.', can: function () { return !!App.mx().cel; }, ok: function (s) { var m = App.mx(); return (m.cel && m.cel.saved > 0) || (m.celDone || []).length > 0; } }
 ];
 // a save from before this list (or one already far along) is not walked through it
 App.kenalState = function () { var s = App.state, m = App.mx(); if (!m.kn) m.kn = s.day > 2 ? { old: 1 } : {}; return m.kn; };
@@ -9715,10 +9765,117 @@ App.shopNote = function (dishes) {
 };
 
 /* ---------- celengan: every full one leaves something that stays ---------- */
-App.CEL_GIFT = { sekolah: 'Wawan rajin membantu: energi pagi +5', rumah: 'Makan di rumah Ibu: +10 energi lagi', umrah: 'Doa Ibu: semua XP +10%' };
+App.CEL_GIFT = { sekolah: 'Warga bangga: reputasi Warga +1 tiap Senin', rumah: 'Makan di rumah Ibu: +10 energi lagi', umrah: 'Doa Ibu: semua XP +10%' };
 App.celHas = function (id) { return (App.mx().celDone || []).indexOf(id) >= 0; };
-App.on('morning', function () { var s = App.state; if (App.celHas('sekolah') && !s.today.libur) s.energy = Math.min(100, s.energy + 5); });
+App.on('morning', function (news) {
+  var s = App.state, sale = App.sale();
+  if (App.celHas('sekolah') && Engine.dow(s.day) === 0) Engine.applyRep(s.rep, { warga: 1 });
+  if (sale && sale.off) news.push('<b>' + sale.name + '</b>: Pesan antar −10%, Instan gratis ongkir.');
+  // what was bought last night was bought for today
+  var m = App.mx(); if (m.shopNext) { s.today.shop = m.shopNext; m.shopNext = null; }
+});
+// the day's shopping in one line of the evening report
+App.on('close', function (lines) {
+  var b = App.state.today.shop; if (!b) return;
+  var bits = [['pasar', 'pasar'], ['super', 'supermarket'], ['online', 'antar']].filter(function (k) { return b[k[0]]; }).map(function (k) { return k[1] + ' ' + App.rp(b[k[0]]); });
+  if (bits.length) lines.push(['Belanja: ' + bits.join(' · ') + (b.ongkir ? ' (ongkir ' + App.rp(b.ongkir) + ')' : ''), 0, 'info']);
+});
+// Panduan can start the walk-through on a save that skipped it
+App.kenalOpen = function () { var k = App.kenalState(); return App.KENAL.some(function (x) { return !k[x.id]; }); };
+App.actions['kenal.start'] = function () { var k = App.kenalState(); delete k.old; App.ui.phone = null; App.toast('Kenali wartegmu: lihat <b>Tugas</b> di kanan atas.', 'info'); App.save(); App.render(); };
+App.wrap('guideHtml', function (old, a) { var k = App.kenalState(); return old.apply(App, a) + (k.old && App.kenalOpen() ? '<button class="pill d" data-act="kenal.start">Mulai Kenali wartegmu</button>' : ''); });
 App.wrap('addXp', function (old, a) { return old.call(App, App.celHas('umrah') ? Math.round(a[0] * 1.1) : a[0]); });
+
+
+/* ===== app_hajat.js ===== */
+/* app_hajat.js — v0.10: what the neighbours put up at the warteg is earned. Each gift starts as a request from someone you
+   know (a birthday order, a dish the PKK wants on the counter, a clean week for the kelurahan contest). It is one line in
+   Tugas until it is done; then it stands in the street for good. Loaded last. */
+App.HAJAT = [
+  { id: 'lampu', at: 50, who: 'darto', name: 'Lampu hias', gift: 'Kepuasan +1', title: 'Ulang tahun Dinda',
+    ask: 'Anak saya, Dinda, ulang tahun besok. Syukuran kecil di gang. Bisa {n} kotak nasi + {lauk}, diambil 11.30?',
+    goal: 'Katering ulang tahun Dinda', hint: 'Serahkan pesanannya sebelum 11.30.',
+    done: 'Syukurannya meriah. Lampu hiasnya kami pasang di depan warteg ya, biar terang tiap malam.' },
+  { id: 'pot', at: 70, who: 'rini', name: 'Pot bunga PKK', gift: 'Kepuasan +1', title: 'Makan siang ibu-ibu PKK', n: 3,
+    ask: 'Ibu-ibu PKK mau makan siang di sini tiap habis senam, asal ada {dish}. Bisa disediakan tiga hari?',
+    goal: 'Sediakan {dish} 3 hari', hint: 'Dihitung tiap hari masakan itu dimasak.',
+    done: 'Tiga hari sayurnya selalu ada. Ini dari ibu-ibu PKK: pot bunga buat jendela warteg.' },
+  { id: 'spanduk', at: 85, who: 'haji', name: 'Spanduk Gang Juara Bersih', gift: 'Populer +3', title: 'Lomba kebersihan kelurahan', n: 5,
+    ask: 'Juri lomba kebersihan kelurahan keliling minggu ini. Gang kita bisa menang kalau warteg ini kinclong dan kamu ikut kerja bakti.',
+    goal: '5 pagi bersih ≥80% dan sekali kerja bakti', hint: 'Kerja bakti: Keliling → Balai Warga.',
+    done: 'Gang kita juara! Spanduknya dipasang di depan warteg. Kamu yang paling berjasa.' }
+];
+App.hajatById = function (id) { return App.HAJAT.filter(function (x) { return x.id === id; })[0]; };
+// a save from before this file keeps what already stood in its street
+App.hajatState = function () {
+  var m = App.mx(); if (m.hajat) return m.hajat;
+  var h = m.hajat = { done: {}, cur: null, wait: 0 }; [['lampu', 50], ['pot', 70], ['spanduk', 85]].forEach(function (k) { if (m.seen['kmp' + k[1]]) h.done[k[0]] = m.seen['kmp' + k[1]]; });
+  return h;
+};
+App.hajatHas = function (id) { return !!App.hajatState().done[id]; };
+App.hajatDone = function () {
+  var s = App.state, h = App.hajatState(), q = h.cur; if (!q) return;
+  var x = App.hajatById(q.id), n = DATA.npcById[x.who];
+  h.done[x.id] = s.day; h.cur = null; App.addRel(x.who, 6);
+  if (x.id === 'spanduk') Engine.applyRep(s.rep, { populer: 3 });
+  App.jot(x.title + ': selesai. <b>' + x.name + '</b> terpasang di depan warteg.'); App.sfx('level');
+  App.modal({ title: x.name, stack: true, vn: { av: n.av, name: n.name, text: App.esc(x.done), res: [x.name, x.gift] }, buttons: [{ label: 'Terima kasih' }] });
+  App.addXp(40); App.save();
+};
+App.hajatFail = function () { var h = App.hajatState(); if (!h.cur) return; h.cur = null; h.wait = App.state.day + 7; };
+App.hajatGoal = function (q) { var x = App.hajatById(q.id); return x.goal.replace('{dish}', q.dish ? DATA.dishById[q.dish].name.toLowerCase() : ''); };
+
+App.on('morning', function () {
+  var s = App.state, t = s.today, m = App.mx(), h = App.hajatState(), q = h.cur, day = s.day;
+  if (q && q.id === 'spanduk') { if (s.clean >= 80) q.prog++; if (m.bakti >= q.start) q.bakti = 1; if (q.prog >= 5 && q.bakti) { App.hajatDone(); return; } }
+  if (q && q.id === 'lampu' && !(s.catering && s.catering.hajat) && !(s.cateringNext && s.cateringNext.hajat)) App.hajatFail();   // the order was never picked up
+  if (h.cur || t.libur || App.season().mudik || day < 6 || day < h.wait) return;
+  var x = App.HAJAT.filter(function (y) { return !h.done[y.id] && s.rep.warga >= y.at; })[0]; if (!x) return;
+  var n = DATA.npcById[x.who], cur = { id: x.id, start: day, prog: 0 }, text = x.ask, cat = null;
+  if (x.id === 'lampu') {
+    var lauks = App.lauksForCatering(); if (s.catering || s.cateringNext || !lauks.length) return;
+    cat = Engine.makeCatering(s, s.level, lauks, 'Syukuran ulang tahun Dinda'); cat.npc = x.who; cat.hajat = x.id;
+    text = text.replace('{n}', cat.n).replace('{lauk}', DATA.dishById[cat.lauk].name.toLowerCase());
+  }
+  if (x.id === 'pot') {
+    var say = s.recipes.map(function (id) { return DATA.dishById[id]; }).filter(function (d) { return d.cat === 'sayur' && d.batch; }).sort(function (a, b) { return (b.lvl || 1) - (a.lvl || 1); })[0]; if (!say) return;
+    cur.dish = say.id; text = text.replace('{dish}', say.name.toLowerCase());
+  }
+  App.offer({ prio: 4, title: x.title, stack: true, vn: { av: n.av, name: n.name, text: App.esc('"' + text + '"'), res: ['Hadiah: ' + x.name] },
+    buttons: [{ label: cat ? 'Terima pesanan (' + App.rp(cat.pay) + ')' : 'Siap', fn: function () { h.cur = cur; if (cat) { s.cateringNext = cat; App.cateringCard(cat, 'Besok. Belanja bahannya sore ini'); } App.jot(x.title + ': diminta ' + App.esc(n.name)); App.save(); App.render(); } },
+      { label: 'Lain kali', cls: 'd', fn: function () { h.wait = day + 7; App.save(); } }] });
+});
+App.on('close', function () {
+  var t = App.state.today, q = App.hajatState().cur;
+  if (q && q.id === 'pot' && t.cooked && t.cooked[q.dish] && !t.libur) { q.prog++; if (q.prog >= 3) App.hajatDone(); }
+});
+App.wrap('cateringResolve', function (old, a) {
+  var s = App.state, c = s.catering, n = s.stats.catering; old.apply(App, a);
+  if (c && c.hajat && !s.catering) { if (s.stats.catering > n) App.hajatDone(); else App.hajatFail(); }
+});
+App.on('comfort', function () { return (App.hajatHas('lampu') ? 1 : 0) + (App.hajatHas('pot') ? 1 : 0); });
+// the request of the moment is the first line in Tugas
+App.wrap('missionBox', function (old, a) {
+  var box = old.apply(App, a), q = App.hajatState().cur; if (!q) return box;
+  var x = App.hajatById(q.id), m = App.mx(), bakti = q.bakti || m.bakti >= q.start;
+  return '<div class="cap">Permintaan ' + DATA.npcById[x.who].name + ' <small>hadiah: ' + x.name + '</small></div><div class="obj kn"><span>' + App.hajatGoal(q) + '<small>' + (x.id === 'spanduk' ? 'Kerja bakti: ' + (bakti ? 'sudah' : 'belum (Keliling → Balai Warga)') + '.' : x.hint) + '</small></span>' + (x.n ? '<b>' + Math.min(q.prog, x.n) + '/' + x.n + '</b>' : '') + '</div>' + box;
+});
+// in the street: all three are fixed to the building, so the passers-by walk in front of them
+App.on('scene', function (o) {
+  var g = '', s = App.state, k; if (!s || o.boot || !o.back || !s.more) return g;
+  var lit = o.night;
+  if (App.hajatHas('lampu')) {                                   // a festoon under the awning over the display case, hook to hook; it stops at the door so it covers nothing inside
+    var d = 'M250 266'; for (k = 0; k < 5; k++) d += 'q39 14 78 0';
+    g += '<path d="' + d + '" stroke="#3d4247" stroke-width="1.4" fill="none"/>';
+    for (k = 1; k < 10; k++) { var bx = 250 + k * 39, by = k % 2 ? 276.5 : 269.5; g += '<circle cx="' + bx + '" cy="' + by + '" r="3.8" fill="' + (lit ? ['#ffe9a8', '#ffd0a0', '#fff3c4'][k % 3] : '#e3e6e8') + '"/>' + (lit ? '<circle cx="' + bx + '" cy="' + by + '" r="12" fill="#ffe9a8" opacity=".22"/>' : ''); }
+  }
+  if (App.hajatHas('pot')) g += [566, 588].map(function (x, i) { return '<g transform="translate(' + x + ' 405)"><path d="M-8 4h16l-2 10h-12z" fill="#b5653a"/><rect x="-9" y="2" width="18" height="4" rx="1.5" fill="#c97a4a"/><circle cx="-4" cy="-3" r="5" fill="#3f8f3f"/><circle cx="4" cy="-4" r="5.5" fill="#4aa04a"/><circle cx="0" cy="-8" r="4.5" fill="#57b157"/><circle cx="' + (i * 2 - 1) * 2 + '" cy="-7" r="2.4" fill="' + ['#e2574b', '#f6c21c'][i] + '"/><circle cx="5" cy="-2" r="2" fill="' + ['#f6c21c', '#e96a9a'][i] + '"/></g>'; }).join('');
+  // the banner is cloth: tied at four corners, eyelets, a slight wave, two folds from the parcel it came in
+  if (App.hajatHas('spanduk')) g += '<g class="spd"><path d="M663 234l-9-5M817 234l9-5M663 249l-8 6M817 249l8 6" stroke="#efe9d8" stroke-width="1"/><path d="M662 232q39 2.500 78 0t78 0v19q-39 2.500-78 0t-78 0z" fill="#c8251d"/><path d="M701 233v18.500M779 232.500v18.500" stroke="#000" stroke-width="5" opacity=".07"/><path d="M662 232q39 2.500 78 0t78 0v19q-39 2.500-78 0t-78 0z" fill="none" stroke="#fbfaf5" stroke-width="1.300"/>' +
+    [[665.5, 235.5], [814.5, 235.5], [665.5, 248.5], [814.5, 248.5]].map(function (q) { return '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="1.300" fill="#f4efd8" stroke="#8a1a14" stroke-width=".6"/>'; }).join('') +
+    '<text x="677" y="246" font-size="9" text-anchor="middle" fill="#f6c21c" font-family="Arial,sans-serif">★</text><text x="803" y="246" font-size="9" text-anchor="middle" fill="#f6c21c" font-family="Arial,sans-serif">★</text><text x="740" y="246" font-size="10.500" font-weight="700" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" textLength="108" lengthAdjust="spacingAndGlyphs">GANG JUARA BERSIH</text></g>';
+  return g;
+});
 
 /* ===== generated: release number and embedded app icons ===== */
 App.RELEASE = "0.10.0";
