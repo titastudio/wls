@@ -4,7 +4,7 @@
    - icons and the manifest: saved copy first
    Saves are not touched: they live in the browser's localStorage. */
 'use strict';
-var VERSION = '0.10.0-361f7dd7';
+var VERSION = '0.10.0-6db54b29';
 var CACHE = 'wls-' + VERSION;
 var FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-192.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 
