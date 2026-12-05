@@ -1002,7 +1002,7 @@ html.big .trays .gt .tile{width:clamp(calc(var(--u)*6.3),min(calc(var(--vw)*8),c
   .svc-bar .feed{order:30;flex:1 0 100%;height:auto;min-height:18px;line-height:1.25;font-size:12px;padding:0 4px;white-space:normal}
   .svc .cust .person{top:4px;height:calc(100% - 26px);max-width:none}
   .cards{grid-template-columns:1fr;gap:6px}
-  .rc{padding:8px 8px 8px 86px;min-height:78px;gap:3px} .rc .pic{position:absolute;left:8px;top:8px;width:70px;margin:0} .rc .have{position:absolute;left:8px;top:60px;width:70px;font-size:11px;text-align:center}
+  .rc{padding:8px 8px 8px 86px;min-height:78px;gap:3px;--hb:98px} .rc .pic{position:absolute;left:8px;top:8px;width:70px;margin:0} .rc .have{position:absolute;left:8px;top:60px;width:70px;font-size:11px;text-align:center}
   .rc h4{text-align:left;font-size:15.5px} .rc .sub{text-align:left} .rc .ings{justify-content:flex-start}
   .rc .btns{flex-direction:row;gap:6px} .rc .btns .pill{flex:1 1 0;min-width:0;min-height:40px}
 }
@@ -1098,9 +1098,9 @@ html.big .trays .gt .tile{width:clamp(calc(var(--u)*6.3),min(calc(var(--vw)*8),c
   .kit .fc{display:flex;align-items:center;gap:10px;margin:4px 0;padding:4px 8px} .fc-h{margin:0;white-space:nowrap;font-size:12px} .fc-h b{font-size:16px} .fc-r{flex-wrap:nowrap;gap:5px} .fc-i{min-width:0;padding:2px 7px;flex-direction:row;align-items:baseline;gap:5px} .fc-i b{font-size:13px}
   .kit .board>.news{margin:3px 0;padding:4px 8px;font-size:12px}
   .kit .seg.filt{margin:4px 0}
-  .cards{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))} .rc{min-height:0;padding:6px 8px 6px 86px} .rc .pic{width:72px} .rc .have{top:66px;width:72px;font-size:10.5px} .rc .sub .dim{display:none}
+  .cards{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))} .rc{min-height:0;padding:6px 8px 6px 86px;--hb:98px} .rc .pic{width:72px} .rc .have{top:66px;width:72px;font-size:10.5px} .rc .sub .dim{display:none}
   .kit .board{margin-bottom:62px;padding-bottom:8px} .kit .board>.news:not(.warn):not(.inb){display:none} .kit .shelfname{margin:4px 0 3px;font-size:16px}
-  .kit .rc .sub{display:none} .kit .rc .have{top:60px} .kit .seg.filt .seg-b{min-height:30px;padding-top:4px;padding-bottom:3px}
+  .kit .rc .sub{display:none} .kit .rc .have{top:60px} .kit .rc{min-height:80px} .kit .seg.filt .seg-b{min-height:30px;padding-top:4px;padding-bottom:3px}
   .hub .mid.min .chips .cg{flex-direction:column;align-items:flex-start} .hub .mid.min .chips .cg:last-child{align-items:flex-end}
 
   .vn-bust{width:min(220px,28vw)} .vn-box{padding-left:calc(min(220px,28vw) * .82);min-height:100px} .vn-name{left:calc(min(220px,28vw) * .82)} .vn-ch{width:min(520px,68%)} .vn-ch button{padding:7px 12px 6px}
@@ -1146,7 +1146,7 @@ html.big .trays .gt .tile{width:clamp(calc(var(--u)*6.3),min(calc(var(--vw)*8),c
   .svc .bon .ln.sb .pref{display:none}
   /* v0.8.1: trays share the width (see the layout pass at the end of the file) */
   #app .svc .trays{--tw:70px;gap:15px 5px;padding-top:13px} #app .tile .tcat{font-size:10px;letter-spacing:.05em;margin-bottom:2px}
-  #app .svc .trays .tile .art.dish{max-height:44px;width:min(100%,62px)} #app .svc .trays .tile.drink .art.dish{width:min(52%,34px)}
+  #app .svc .trays .tile .art.dish{max-height:44px;width:min(100%,62px)} #app .svc .trays .tile.drink .art.dish{width:min(100%,62px);background-size:52% auto}
   #app .svc .trays .tile b{font-size:11.5px} #app .svc .trays .tile small{font-size:10.5px}
   #app .kit .hud .h-lvl{display:none}
 }
@@ -1157,11 +1157,11 @@ html.big .trays .gt .tile{width:clamp(calc(var(--u)*6.3),min(calc(var(--vw)*8),c
    each query below appears once, here at the end). ===== */
 /* counter: one grid for every tray. Tiles share the width evenly, so nothing is squeezed on the left with a dark hole on the right;
    the shelf name rides on the first tray of its shelf (.tcat) instead of taking a row of its own. */
-#app .trays{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--tw),1fr));gap:19px 6px;align-content:start;align-items:start;padding:17px 2px 10px;--tw:94px}
+#app .trays{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--tw),1fr));gap:19px 6px;align-content:start;align-items:stretch;padding:17px 2px 10px;--tw:94px}
 #app .trays .grp,#app .trays .gt{display:contents}
 #app .trays .cat{display:none}
 #app .trays .tile,#app .trays .gt .tile{width:auto;min-width:0}
-#app .trays .tile .art.dish{width:min(100%,118px)} #app .trays .tile.drink .art.dish{width:min(62%,74px)}
+#app .trays .tile .art.dish{width:min(100%,118px)} #app .trays .tile.drink .art.dish{width:min(100%,118px);background-size:62% auto}
 .tile .tcat{position:absolute;left:1px;bottom:100%;margin-bottom:3px;font:700 11px/1 var(--lab);font-style:normal;letter-spacing:.09em;color:var(--y);text-transform:uppercase;white-space:nowrap;pointer-events:none}
 #app .trays .crew,#app .trays .dirtnote,#app .trays .foot,#app .trays .kuahn,#app .trays>p{grid-column:1/-1}
 #app .trays>.crew:first-child,#app .trays>.dirtnote:first-child{margin-top:-13px}
@@ -1225,7 +1225,7 @@ button.news.moved{display:block;width:100%;text-align:left;color:#ffe9a3;border:
 .lgn{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0} .lgn i{font-style:normal;font:600 11px var(--body);padding:2px 7px;border-radius:10px;background:rgba(246,194,28,.14);color:#ffe9a3}
 .pill.lgb{margin:4px 0 2px;min-height:38px} .pill.lgb small{display:block;font:500 10.5px var(--body);opacity:.8}
 .cookl .row .bt2 .pill.y small{color:#1a1500;opacity:.72}
-#app .kit .rc.cooked{min-height:98px}
+#app .kit .rc.cooked{min-height:var(--hb,126px)}   /* --hb = where the label under the picture ends in this layout (98px was right for the small card only: the big card lost 30px and the label hung out) */
 .sgrid{display:grid;gap:0 8px}
 
 /* ===== v0.10: tools open dishes ===== */
@@ -4108,8 +4108,8 @@ App.sceneSvg = function (o) {
   else crowd = [[walker('#8d5a97', '#c58f63', '#5d3a66', 0, tote, { hijab: 1, skirt: '#3a2a3f', pants: '#3a2a3f' }), 38, 1, 1], [walker('#4a6b8a', '#b97f55', '#141414', 0, '', { pants: '#2b2f36' }), 30, 8, 0], [walker('#f4f4f4', '#b9835a', '#101010', 1, bag, { pants: '#7a1f1a' }), 20, 15, 0]];
   if (!night) crowd.forEach(function (c) { g += '<g class="walk' + (c[3] ? ' rev' : '') + '" style="animation-duration:' + c[1] + 's;animation-delay:-' + c[2] + 's"><g transform="translate(0 ' + (c[3] ? 398 : 404) + ')' + (c[3] ? ' scale(-1 1)' : '') + '">' + c[0] + '</g></g>'; });
   // late-game upgrades show on the street: the gorengan cart at the curb, the neon around the sign
-  if (!boot && App.up('gerobak')) g += '<g transform="translate(150 404)"><ellipse cx="50" cy="86" rx="46" ry="5" fill="#000" opacity=".25"/><rect x="10" y="40" width="80" height="36" rx="3" fill="#2e6f62"/><rect x="14" y="24" width="72" height="18" fill="#dfeef5" opacity=".75"/><path d="M8 24h84l-5-14H13z" fill="#c0392b"/><circle cx="26" cy="78" r="8" fill="#1b1c1f"/><circle cx="74" cy="78" r="8" fill="#1b1c1f"/><ellipse cx="32" cy="34" rx="9" ry="4" fill="#d9a83a"/><ellipse cx="52" cy="34" rx="9" ry="4" fill="#c98a2a"/><ellipse cx="70" cy="34" rx="8" ry="4" fill="#e0b050"/></g>';
-  if (!boot && App.up('panggang')) g += '<svg x="464" y="428" width="48" height="48" viewBox="0 0 100 100">' + Art.objRaw('panggang') + '</svg>';   // the grill stands by the bench, where a portrait phone shows it too
+  if (!boot && App.up('gerobak')) g += '<g transform="translate(548 404)"><ellipse cx="50" cy="86" rx="46" ry="5" fill="#000" opacity=".25"/><rect x="10" y="40" width="80" height="36" rx="3" fill="#2e6f62"/><rect x="14" y="24" width="72" height="18" fill="#dfeef5" opacity=".75"/><path d="M8 24h84l-5-14H13z" fill="#c0392b"/><circle cx="26" cy="78" r="8" fill="#1b1c1f"/><circle cx="74" cy="78" r="8" fill="#1b1c1f"/><ellipse cx="32" cy="34" rx="9" ry="4" fill="#d9a83a"/><ellipse cx="52" cy="34" rx="9" ry="4" fill="#c98a2a"/><ellipse cx="70" cy="34" rx="8" ry="4" fill="#e0b050"/></g>';
+  if (!boot && App.up('panggang')) g += '<svg x="464" y="428" width="48" height="48" viewBox="0 0 100 100">' + (s.phase !== 'sore' && Object.keys(DATA.BAKAR).some(function (k) { return s.dishes[k] && s.dishes[k].q > 0; }) ? Art.objRaw('panggang') : Art.objRaw('panggang').replace(/<path d="M70 18[^>]*\/>$/, '')) + '</svg>';   // the grill stands by the bench, where a portrait phone shows it too
   // shade tent over the bench (tenda teduh) and the sign to the lesehan on the side terrace (meja level 4; the building has one floor)
   if (!boot && App.up('meja') >= 4) g += '<g transform="translate(644 428)"><ellipse cx="22" cy="46" rx="26" ry="3.5" fill="#000" opacity=".25"/><path d="M4 46L10 0h24l6 46" stroke="#6e4520" stroke-width="3" fill="none"/><rect x="6" y="4" width="32" height="30" rx="2" fill="#6e4520"/><rect x="8" y="6" width="28" height="26" rx="1.5" fill="#f3e7c4"/><text x="22" y="17" text-anchor="middle" font-size="6" font-weight="800" fill="#6e4520" font-family="Arial Narrow,Arial,sans-serif" textLength="24" lengthAdjust="spacingAndGlyphs">LESEHAN</text><text x="22" y="27" text-anchor="middle" font-size="7" font-weight="800" fill="#6e4520" font-family="Arial Narrow,Arial,sans-serif" textLength="24" lengthAdjust="spacingAndGlyphs">TERAS →</text></g>';
   if (!boot && App.up('neon')) g += '<rect x="374" y="144" width="452" height="74" rx="9" fill="none" stroke="#ff4fa3" stroke-width="4" opacity="' + (lit ? 1 : 0.6) + '"/>' + (lit ? '<rect x="370" y="140" width="460" height="82" rx="11" fill="none" stroke="#ff4fa3" stroke-width="10" opacity=".25"/>' : '');
@@ -7300,7 +7300,7 @@ App.sceneStaff = function (spot) {
   } else if (spot === 'curb') {
     var w = 0, sc = App._scooter;
     // Deni parks right in front of the door (inside every screen's view, below the faces); the curb on the right is for motors and bikes
-    if (sc && App.hasStaff('deni') && here) g += '<g class="staff s-deni" transform="translate(832 472) scale(1.1)">' + sc('#3b3b3b', '#1f8a4c') + '<rect x="-14" y="-34" width="26" height="22" rx="2" fill="#1f8a4c"/><rect x="-14" y="-34" width="26" height="5" fill="#fff" opacity=".35"/></g>';
+    if (sc && App.hasStaff('deni') && here) g += '<g class="staff s-deni" transform="translate(768 472) scale(1.1)">' + sc('#3b3b3b', '#1f8a4c') + '<rect x="-14" y="-34" width="26" height="22" rx="2" fill="#1f8a4c"/><rect x="-14" y="-34" width="26" height="5" fill="#fff" opacity=".35"/></g>';
     if (sc && App.up('motor')) { g += '<g class="motor" transform="translate(' + (1050 + w) + ' 470) scale(1.2)">' + sc('#b3261e') + '<rect x="-12" y="-22" width="22" height="14" rx="2" fill="#f5c518"/></g>'; w += 96; }
     return { g: g, w: w };
   } else if (spot === 'dirt') {
@@ -7547,7 +7547,7 @@ App.viewMap = function () {
   var s = App.state, can = s.phase === 'sore', se = App.season(), tod = App.tod(), wet = s.today.weather === 'hujan';
   var R = App.ROAD_Y, tree = function (t) { return '<span class="tree' + (t[2] ? ' sm' : '') + '" style="left:' + t[0] + '%;top:' + t[1] + '%"><svg viewBox="-40 -46 80 86"><ellipse cx="2" cy="34" rx="30" ry="7" fill="#000" opacity=".2"/><rect x="-4" y="10" width="8" height="24" fill="#6e4520"/><circle r="32" fill="#2f7a3d"/><circle cx="-10" cy="-10" r="21" fill="#3f9a4c"/><circle cx="-16" cy="-16" r="9" fill="#5fb563" opacity=".7"/></svg></span>'; };
   // each building gets a dirt path to the road; it runs under the building so it always reaches the door side
-  var paths = DATA.PLACES.map(function (p) { var top = Math.min(p.y, R), h = Math.abs(p.y - R); return h < 3 ? '' : '<i class="dirt" style="left:clamp(54px,' + p.x + '%,calc(100% - 54px));top:' + top + '%;height:' + h + '%"></i>'; }).join('');
+  var paths = DATA.PLACES.map(function (p) { var top = Math.min(p.y, R), h = Math.abs(p.y - R); return h < 3 || p.id === 'pasar' ? '' : '<i class="dirt" style="left:clamp(54px,' + p.x + '%,calc(100% - 54px));top:' + top + '%;height:' + h + '%"></i>'; }).join('');
   var deco = se.bendera ? ' flags' : se.ramadan || se.syawal ? ' lamps' : '';
   var info = 'Kunjungan: −' + App.VISIT_ENERGY + ' energi' + (away ? ' · jam terus berjalan' : '');   // one short line; the markets carry their own hours
   return '<div class="screen mapv' + (tod === 'night' ? ' night' : '') + (wet ? ' wet' : '') + '">' + App.bg(App.mapBg()) + App.hud() +
@@ -9499,23 +9499,22 @@ App.actions['svc.back'] = function () {
   var a = v.away; v.away = null; App.ui.phone = null; App.ui.screen = 'service'; v.dirty = true; App.render();
   App.toast(a.crew ? 'Rizky melayani <b>' + (s.today.served - a.n0) + ' pelanggan</b> selama kamu pergi.' : 'Tanda Istirahat dilepas. Warteg buka lagi.', 'good');
 };
-// one game minute while you are out. The counter's own tick does the work for the crew; it draws nothing (you are looking at the map)
+// one game minute while you are out. The counter's own tick does the work and draws nothing (you are looking at the map):
+// with Rizky he serves; with the sign up the same minute passes — the stove, the hourly staleness, timed orders, closing time —
+// but nobody comes in.
 App.wrap('svcTick', function (old, a) {
   var v = App.svc, s = App.state, t = s.today; if (!v || !v.away) return old.apply(App, a);
   if (v.paused || App.ui.modal || App.ui.phone || document.hidden) return;
-  if (!v.away.crew) {                                           // the sign is up: only the clock moves
-    var n = v.away.owe > 0 ? (v.away.owe--, 2) : 1; s.clock += n;   // a shopping trip's minutes run double
-    if (s.clock >= t.closeAt) { v.away = null; App.ui.screen = 'service'; App.endService(true); return; }
-    App.hudTick(); return;
-  }
-  var draw = App.render, light = App.svcLight, tk = t.titip; App.render = function () {}; App.svcLight = function () {}; t.titip = true;
+  var draw = App.render, light = App.svcLight, tk = t.titip, crew = v.away.crew, q0 = v.queue.length; App.render = function () {}; App.svcLight = function () {}; t.titip = true;
+  if (!crew) v.acc = 0;                                         // the sign is up: no arrivals build up
   try {
     old.apply(App, a);
     if (App.svc === v) {
+      if (!crew) { while (v.queue.length > q0) v.queue.pop(); v.acc = 0; }   // a regular who was due reads the sign and comes back another day
       // a question from the counter (utang, kembalian…): nobody is there to answer it. A level-up or a finished chapter is yours: it stays.
       var mine = function (md) { return /^Naik ke Level|selesai!$/.test(md.title || ''); };
       if (App.ui.modal || App.ui.queue.length) { App.ui.queue = App.ui.queue.filter(mine); if (App.ui.modal && !mine(App.ui.modal)) App.modalNext(); }
-      if (++v.away.k % 3 === 0 && v.queue.length) App.waiterServe(true);
+      if (crew && ++v.away.k % 3 === 0 && v.queue.length) App.waiterServe(true);
     }
   } finally { App.render = draw; App.svcLight = light; t.titip = tk; }
   if (App.svc !== v) { App.render(); return; }                  // closing time came while you were out: the day's report is on screen
