@@ -3326,6 +3326,8 @@ var Art = {};
     kucing: '<ellipse cx="50" cy="88" rx="34" ry="5" fill="url(#a-shade)"/><path d="M26 86q-8-30 14-38h20q22 8 14 38z" fill="#e08a2e"/><path d="M26 86q-8-30 14-38h20q22 8 14 38z" fill="url(#a-vol)" opacity=".4"/><path d="M32 60h10M30 70h12M58 60h10M58 70h12" stroke="#b96a1c" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="36" r="20" fill="#e9963a"/><path d="M32 28l-2-18 14 8zM68 28l2-18-14 8z" fill="#e08a2e"/><ellipse cx="42" cy="36" rx="3" ry="4.4" fill="#2a1a0c"/><ellipse cx="58" cy="36" rx="3" ry="4.4" fill="#2a1a0c"/><circle cx="43" cy="34.6" r="1" fill="#fff"/><circle cx="59" cy="34.6" r="1" fill="#fff"/><path d="M47 43l3 3 3-3z" fill="#d9706a"/><path d="M50 46q-4 5-8 2M50 46q4 5 8 2" stroke="#7a3a12" stroke-width="1.6" fill="none"/><ellipse cx="50" cy="50" rx="8" ry="5" fill="#fff" opacity=".5"/><path d="M76 84q16-4 10-22" stroke="#e08a2e" stroke-width="7" fill="none" stroke-linecap="round"/>',
     sun: '<circle cx="50" cy="50" r="22" fill="#f6c21c"/><circle cx="50" cy="50" r="22" fill="url(#a-glow)" opacity=".5"/><g stroke="#f6c21c" stroke-width="7" stroke-linecap="round"><path d="M50 8v12M50 80v12M8 50h12M80 50h12M20 20l9 9M71 71l9 9M80 20l-9 9M29 71l-9 9"/></g>',
     cloud: '<circle cx="66" cy="34" r="18" fill="#f6c21c"/><g fill="#eef2f5"><ellipse cx="46" cy="62" rx="36" ry="18"/><circle cx="34" cy="48" r="16"/><circle cx="56" cy="44" r="20"/></g><ellipse cx="46" cy="70" rx="34" ry="8" fill="#000" opacity=".1"/>',
+    // a gutter in section: concrete walls, a slotted cover on top, water running below (proyek kampung)
+    got: '<path d="M14 40h14v38h44V40h14v48H14z" fill="#8d9196"/><path d="M28 62h44v16H28z" fill="#4f9ad6"/><path d="M28 62q11-5 22 0t22 0" stroke="#bfe3ff" stroke-width="3" fill="none"/><rect x="10" y="30" width="80" height="12" rx="2" fill="#b4b8bc"/>' + [18, 30, 42, 54, 66, 78].map(function (x) { return '<rect x="' + x + '" y="33.5" width="6" height="5" rx="1.5" fill="#4c5156"/>'; }).join(''),
     rain: '<g fill="#aab3bb"><ellipse cx="50" cy="42" rx="38" ry="18"/><circle cx="36" cy="30" r="16"/><circle cx="60" cy="26" r="20"/></g><g stroke="#6fb6e8" stroke-width="5" stroke-linecap="round"><path d="M30 66l-6 16M50 66l-6 16M70 66l-6 16"/></g>',
     chili: '<path d="M14 52q20-18 56-12 14 2 20 8-14 12-40 12-24 0-36-8z" fill="#d4281c"/><path d="M22 50q20-10 50-6" stroke="#fff" stroke-width="3" opacity=".4" fill="none"/><path d="M14 52q-8-4-8-16" stroke="#3f7a2c" stroke-width="6" fill="none" stroke-linecap="round"/>',
     star: '<path d="M50 6l13 28 31 4-23 21 6 31-27-15-27 15 6-31L6 38l31-4z" fill="currentColor"/>',
@@ -11766,7 +11768,7 @@ App.proyekHtml = function () {
   var s = App.state;
   return '<p>Pak Haji Rahmat ngajak satu per satu. Sekali bayar, manfaatnya terus.</p><div class="list">' + App.PROYEK.filter(function (p) { return s.flags[p.flag] || App.ajakOpened('kp:' + p.id); }).map(function (p) {
     var own = !!s.flags[p.flag];
-    return '<div class="row r3' + (own ? ' own' : '') + '"><div class="th">' + Art.obj(p.id === 'lampu' ? 'lampu' : p.id === 'got' ? 'rain' : 'trash') + '</div><div><b>' + p.name + '</b><small>' + p.gift + '.</small></div>' +
+    return '<div class="row r3' + (own ? ' own' : '') + '"><div class="th">' + Art.obj(p.id === 'lampu' ? 'lampu' : p.id === 'got' ? 'got' : 'trash') + '</div><div><b>' + p.name + '</b><small>' + p.gift + '.</small></div>' +
       (own ? '<span class="pill d" aria-disabled="true">Sudah</span>' : '<button class="pill y" data-act="kp.buy" data-arg="' + p.id + '"' + (s.cash < p.cost ? ' disabled' : '') + '>' + App.rp(p.cost) + '</button>') + '</div>';
   }).join('') + '</div>';
 };
@@ -11818,7 +11820,7 @@ App.on('scene', function (o) {
     var lx = 1000;
     g += '<rect x="' + (lx - 2.5) + '" y="250" width="5" height="216" fill="#4a5056"/><rect x="' + (lx - 6) + '" y="458" width="12" height="8" rx="1.5" fill="#3a3f44"/><path d="M' + lx + ' 252q0-14-22-14h-6" stroke="#4a5056" stroke-width="4" fill="none"/><path d="M' + (lx - 40) + ' 236h20l-3 7h-14z" fill="#3a3f44"/>' +
       '<rect x="' + (lx - 37) + '" y="243" width="14" height="3" rx="1.5" fill="' + (o.night ? '#fff3c4' : '#d9dde0') + '"/>' +
-      (o.night ? '<path d="M' + (lx - 37) + ' 246l-34 220h82l-34-220z" fill="#ffe9a8" opacity=".12"/><circle cx="' + (lx - 30) + '" cy="245" r="14" fill="#ffe9a8" opacity=".3"/>' +
+      (o.night ? '<path d="M' + (lx - 37) + ' 246l-34 220h82l-34-220z" fill="#ffe9a8" opacity=".17"/><circle cx="' + (lx - 30) + '" cy="245" r="16" fill="#ffe9a8" opacity=".45"/><circle cx="' + (lx - 30) + '" cy="245" r="6" fill="#fff6d6"/>' +
         '<rect x="0" y="432" width="1200" height="44" fill="#ffe3a0" opacity=".07"/>' : '');   // the whole pavement lit: what an upright phone sees of it
   }
   return g;
@@ -11841,7 +11843,7 @@ App.on('scene', function (o) {
 'use strict';
 
 /* ---------- people who are not regulars ---------- */
-DATA.npcById.sum = { id: 'sum', name: 'Bu Sum', role: 'Penjual sayur', extra: true, fav: [], beats: [], av: { skin: '#c99064', hair: '#7a3a2a', style: 'hijab', shirt: '#6b7d3a', old: 1 } };
+DATA.npcById.sum = { id: 'sum', name: 'Bu Sum', role: 'Penjual sayur', extra: true, fav: [], beats: [], av: { skin: '#b97f55', hair: '#1e1612', style: 'long', shirt: '#d9822b', outfit: 'vest' } };   // a market seller in her orange vest (not another hijab like Ibu and Bu Ratna)
 
 /* ---------- the asks ---------- */
 var baseLock = App.upLock;                                         // the shop's lock before stories (level, chapter)
