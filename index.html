@@ -1616,7 +1616,7 @@ button.news.moved{display:block;width:100%;text-align:left;color:#ffe9a3;border:
   E.addXp = function (st, amount) { // mutates {level,xp}; returns levels gained
     var gained = 0; st.xp += Math.max(0, Math.round(amount));
     while (st.level < E.MAX_LEVEL && st.xp >= E.xpNeed(st.level)) { st.xp -= E.xpNeed(st.level); st.level++; gained++; }
-    if (st.level >= E.MAX_LEVEL) st.xp = Math.min(st.xp, E.xpNeed(st.level));
+    if (st.level >= E.MAX_LEVEL) { var nd = E.xpNeed(st.level), k = Math.floor(st.xp / nd); if (k > 0) { st.juragan = (st.juragan || 0) + k; st.xp -= k * nd; } }   // past the last level a full bar is a Bintang Juragan (shown on the HUD and the Kartu)
     return gained;
   };
   E.MAX_LEVEL = 15;
@@ -2255,6 +2255,7 @@ button.news.moved{display:block;width:100%;text-align:left;color:#ffe9a3;border:
     ['Belanja', 'Pasar: segar, termurah, Sabtu–Minggu −10%. Supermarket: barang kemasan; 19.00 segar −30% (masak besok). Pesan antar: isi keduanya; Sepeda, Kargo, atau Instan.'],
     ['Stok', 'Bahan segar cepat busuk; kulkas memperpanjangnya. Saat tutup, masakan yang awet masuk kulkas (muatnya tergantung ukuran kulkas). Sisa yang nggak muat bisa diolah besok pagi di Dapur, misalnya nasi jadi nasi goreng.'],
     ['Pesanan', 'Katering dan pesanan WA disepakati lewat obrolan; porsinya ditandai "dipesan" di etalase. Serahkan saat orangnya datang, jangan sampai kelamaan nunggu. Rizky menandai pelanggan yang dia layani; yang lain bisa kamu layani langsung.'],
+    ['Rencana besar', 'TV, renovasi, AC, proyek kampung, celengan keluarga: datangnya lewat orang yang nawarin, satu per satu. Bayar sekarang, kumpulin dulu, atau nanti; yang ditolak ditawarin lagi.'],
     ['Utang dan tagihan', 'Aturan utang: HP → Dompet → Utang. Tiap Minggu Bu Ratna menagih; bisa dibayar lebih awal di Dompet. Empat minggu tepat waktu: sewa −5%. Kas minus = pinjaman koperasi.'],
     ['Reputasi dan level', 'Rata-rata Rasa, Layanan, Warga, Populer = bintang; bintang tinggi = lebih ramai. Level membuka masakan; sebagian butuh alat dari HP → Upgrade. Upgrade terbuka dengan level dan bab. Tugas harian memberi XP terbanyak.'],
     ['Karyawan dan titipan', 'HP → Karyawan: tugas, libur, pelatihan, titip warteg. Titipan: diketuk kayak lauk. Habis, pemiliknya datang nagih dan ngisi lagi. Atur di HP → Menu → Luar warung.'],
@@ -4196,14 +4197,14 @@ App.hud = function () {
   var s = App.state, st = Engine.stars(s.rep), full = Math.floor(st), half = st - full >= 0.5;
   var stars = ''; for (var i = 0; i < 5; i++) stars += '<i class="' + (i < full ? 'on' : (i === full && half ? 'half' : '')) + '">★</i>';
   var done = s.missions.filter(function (m) { return m.done; }).length;
-  var xpPct = s.level >= Engine.MAX_LEVEL ? 100 : Math.round(s.xp / Engine.xpNeed(s.level) * 100);
+  var xpPct = Math.round(Math.min(1, s.xp / Engine.xpNeed(s.level)) * 100);   // at the last level the bar fills towards the next Bintang Juragan
   var date = App.dateShort(s.day);
   return '<header class="hud">' +
     '<div class="h-time"><b id="hud-clock">' + Engine.clock(s.clock) + '</b><span>' + Engine.dowName(s.day) + ', ' + date + ' · hari ' + s.day + '</span></div>' +
     '<div class="h-rep"><span class="h-cap">Reputasi warteg</span><div class="stars" title="' + st + ' bintang">' + stars + '</div></div>' +
     '<div class="h-en"><span class="h-cap">Energi <b id="hud-en-n">' + Math.round(s.energy) + '%</b></span><div class="meter"><div class="' + (s.energy < 20 ? 'low' : s.energy < 60 ? 'tired' : '') + '" id="hud-en-b" style="width:' + s.energy + '%"></div></div></div>' +
     '<div class="h-right"><b class="h-cash' + (s.cash < 0 ? ' neg' : '') + '" id="hud-cash">' + App.rp(s.cash) + '</b>' +
-    '<div class="h-lvl" data-act="lvl.next"><i>' + s.level + '</i><span><span class="h-cap">' + Engine.stageName(s.level) + '</span><div class="meter thin"><div class="xp" style="width:' + xpPct + '%"></div></div></span>' +
+    '<div class="h-lvl" data-act="lvl.next"><i>' + s.level + '</i><span><span class="h-cap">' + Engine.stageName(s.level) + (s.level >= Engine.MAX_LEVEL && s.juragan ? ' · ★' + s.juragan : '') + '</span><div class="meter thin"><div class="xp" style="width:' + xpPct + '%"></div></div></span>' +
     '<button class="tasks" data-act="phone.open" data-arg="jurnal:tugas">Tugas ' + done + '/' + s.missions.length + '</button></div></div></header>';
 };
 App.hudTick = function () { // cheap partial update used by the service loop
@@ -6738,6 +6739,7 @@ App.phoneViews.atur = function () {
     sec('Kebiasaan warteg') + row('box', 'Selalu sedia', 'Minuman dan kerupuk ikut terbeli.', onoff(st.sedia !== false, 'set.sedia')) +
     row('trash', 'Bersih-bersih tiap tutup', 'Kinclong −6 energi · Diupah Rp15.000 · Seadanya: lama-lama kotor.', seg('set.clean', st.clean || 'full', [['full', 'Kinclong'], ['upah', 'Diupah'], ['light', 'Seadanya']])) +
     row('box', 'Sisa masakan', 'Masuk kulkas atau diolah dulu. Sisanya: warga senang · +12 energi · karyawan senang.', seg('set.sisa', st.sisa || 'bagi', [['bagi', 'Bagikan'], ['makan', 'Makan sendiri']].concat(Object.keys(s.staff).length ? [['staf', 'Karyawan']] : []))) +
+    (s.more && s.more.flags && s.more.flags.sarapanOk ? row('clock', 'Sarapan jam 06.00', 'Ramai sebelum 08.00 · −4 energi kalau buka sepagi itu.', onoff(!!s.policy.sarapan, 'set.sarapan')) : '') +
     (s.level >= 5 ? row('box', 'Bungkus duluan', 'Jam 10.45 siapin 10 nasi bungkus. Ojol dan orang kantor tinggal ambil.', onoff(!!st.bungkus, 'set.bungkus')) : '') +
     sec('Waktu') + row('clock', 'Saat ada pelanggan', 'Tetap cepat: pelanggan lebih cepat pergi.', seg('set.fast', st.fastKeep ? 'keep' : 'slow', [['slow', 'Turun ke ×1'], ['keep', 'Tetap cepat']])) +
     App.rulesHtml(row, sec) +
@@ -7788,7 +7790,12 @@ App.cabangHtml = function () {
 App.actions['pg.claim'] = function (id) {
   var s = App.state, g = DATA.POSTGAME.filter(function (x) { return x.id === id; })[0]; s.pg = s.pg || {};
   if (!g || s.pg[id] || !s.ending) return; var r = g.check(s); if (r[0] < r[1]) return;
-  s.pg[id] = s.day; App.earn(g.reward, 'Tantangan: ' + g.label); App.sfx('level'); App.toast('Tantangan selesai: <b>' + g.label + '</b> +' + App.rp(g.reward), 'good'); App.save(); App.render();
+  s.pg[id] = s.day; App.sfx('level');
+  if (g.gift) {                                                 // v0.10: money means little by now; a person says it, and something stays
+    if (g.fx) Engine.applyRep(s.rep, g.fx); App.jot('Tantangan juragan: <b>' + g.label + '</b>');
+    var p = DATA.npcById[g.who]; App.modal({ title: g.label, stack: true, vn: { av: p.av, name: p.name, text: App.esc(App.t(g.line)), res: [g.gift, 'Cap juragan ' + Object.keys(s.pg).length + '/' + DATA.POSTGAME.length] }, buttons: [{ label: 'Alhamdulillah' }] });
+  } else { App.earn(g.reward, 'Tantangan: ' + g.label); App.toast('Tantangan selesai: <b>' + g.label + '</b> +' + App.rp(g.reward), 'good'); }
+  App.save(); App.render();
 };
 App.legacyTitle = function (n) { var t = DATA.LEGACY_TITLES[0][1]; DATA.LEGACY_TITLES.forEach(function (x) { if (n >= x[0]) t = x[1]; }); return t; };
 
@@ -7821,7 +7828,7 @@ App.phoneViews.jurnal = function () {
       '<div class="sec">Akhir cerita</div><div class="list">' + (!s.ending && s.chapter < DATA.CHAPTERS.length ? '<div class="row"><div class="th">' + Art.obj('lock') + '</div><div><b>' + DATA.ENDINGS.length + ' akhir cerita</b><small>Rahasia. Terbuka di bab terakhir.</small></div></div>'   // no spoilers before the last chapter
         : DATA.ENDINGS.map(function (e) { var got = s.ending === e.id, ok = e.need(s);
         return '<div class="row' + (got ? ' own' : '') + '"><div class="th">' + Art.obj(got ? 'medal' : ok ? 'star' : 'lock') + '</div><div><b>' + e.name + '</b><small>' + (got ? 'Akhir yang kamu pilih.' : ok ? 'Syarat terpenuhi — bisa dipilih saat syukuran.' : 'Syarat: ' + e.hint) + '</small></div></div>'; }).join('')) + '</div>' +
-      (s.ending ? '<div class="sec">Tantangan juragan</div><div class="list">' + DATA.POSTGAME.map(function (g) { var r = g.check(s), got = s.pg && s.pg[g.id], ok = r[0] >= r[1]; return '<div class="row' + (got ? ' own' : '') + '"><div><b>' + g.label + '</b><small>' + (typeof r[0] === 'number' && r[0] % 1 ? r[0].toFixed(1) : Math.min(r[0], r[1])) + '/' + r[1] + ' · hadiah ' + App.rp(g.reward) + '</small></div>' + (got ? '<span class="good">✓</span>' : '<button class="pill ' + (ok ? 'y' : 'd') + '" data-act="pg.claim" data-arg="' + g.id + '"' + (ok ? '' : ' disabled') + '>Klaim</button>') + '</div>'; }).join('') + '</div>' : '') +
+      (s.ending ? '<div class="sec">Tantangan juragan</div><div class="list">' + DATA.POSTGAME.map(function (g) { var r = g.check(s), got = s.pg && s.pg[g.id], ok = r[0] >= r[1]; return '<div class="row' + (got ? ' own' : '') + '"><div><b>' + g.label + '</b><small>' + (typeof r[0] === 'number' && r[0] % 1 ? r[0].toFixed(1) : Math.min(r[0], r[1])) + '/' + r[1] + ' · ' + (g.gift || 'hadiah ' + App.rp(g.reward)) + '</small></div>' + (got ? '<span class="good">✓</span>' : '<button class="pill ' + (ok ? 'y' : 'd') + '" data-act="pg.claim" data-arg="' + g.id + '"' + (ok ? '' : ' disabled') + '>Klaim</button>') + '</div>'; }).join('') + '</div>' : '') +
       '<div class="news">Skor warisan <b>' + L.total.toLocaleString('id-ID') + '</b> · ' + App.legacyTitle(L.total) + '</div><button class="pill d wide" data-act="share.card">Bagikan kartu warteg</button>';
 };
 
@@ -8146,8 +8153,8 @@ App.actions['share.card'] = function () {
   x.fillStyle = '#fff'; x.font = '600 44px sans-serif'; x.fillText('dikelola ' + s.player.name + ' · hari ke-' + s.day, 540, 290);
   x.font = '700 120px sans-serif'; x.fillStyle = '#f6c21c'; x.fillText('★ ' + Engine.stars(s.rep).toFixed(1).replace('.', ','), 540, 450);
   x.font = '600 48px sans-serif'; x.fillStyle = '#efe7d0';
-  [['Pelanggan dilayani', s.stats.served.toLocaleString('id-ID')], ['Resep dikuasai', s.recipes.length], ['Paling laris', top ? DATA.dishById[top].name : '—'], ['Skor warisan', L.total.toLocaleString('id-ID') + ' — ' + App.legacyTitle(L.total)]].forEach(function (r, k) {
-    x.textAlign = 'left'; x.fillStyle = '#b9b4a6'; x.fillText(r[0], 120, 590 + k * 100); x.textAlign = 'right'; x.fillStyle = '#fff'; x.fillText(String(r[1]), 960, 590 + k * 100);
+  [['Pelanggan dilayani', s.stats.served.toLocaleString('id-ID')], ['Resep dikuasai', s.recipes.length], ['Paling laris', top ? DATA.dishById[top].name : '—'], ['Skor warisan', L.total.toLocaleString('id-ID') + ' — ' + App.legacyTitle(L.total)]].concat(s.juragan ? [['Bintang Juragan', '★ ' + s.juragan]] : []).forEach(function (r, k, all) { var y = 590 + k * (all.length > 4 ? 86 : 100);
+    x.textAlign = 'left'; x.fillStyle = '#b9b4a6'; x.fillText(r[0], 120, y); x.textAlign = 'right'; x.fillStyle = '#fff'; x.fillText(String(r[1]), 960, y);
   });
   x.textAlign = 'center'; x.fillStyle = '#7ddc4a'; x.font = '700 40px sans-serif'; x.fillText('Warteg Life Simulator — Sepiring Kehidupan', 540, 1030);
   try {
@@ -8578,7 +8585,10 @@ App.celeng = function () { var m = App.mx(); return m.cel ? App.CELENG.filter(fu
 // the goal that comes next (whether or not its chapter has come)
 App.celNext = function () { var m = App.mx(); return App.CELENG.filter(function (c) { return (m.celDone || []).indexOf(c.id) < 0; })[0] || null; };
 App.celOpen = function () { var s = App.state, m = App.mx(), c = App.celNext(); return !m.cel && c && s.chapter >= c.bab && s.day >= (m.celWait || 0) ? c : null; };
-App.actions['cel.start'] = function () { var s = App.state, m = App.mx(), c = App.celOpen(); if (!c) return; m.cel = { id: c.id, saved: 0, due: s.day + c.days }; App.jot('Mulai menabung: ' + c.name + ' (sampai ' + App.dateShort(m.cel.due) + ')'); App.save(); App.render(); };
+// v0.10 (eleventh pass): what a week makes, and how long a goal gives you: its own days, or enough to earn it plus a week
+App.avgProfit7 = function () { var h = (App.state.history || []).slice(-7); if (!h.length) return 150000; var p = 0; h.forEach(function (x) { p += x.profit || 0; }); return Math.max(0, p / h.length); };
+App.celDays = function (c) { return Math.max(c.days, Math.min(120, Math.ceil(c.target / Math.max(App.avgProfit7(), 100000)) + 7)); };
+App.actions['cel.start'] = function () { var s = App.state, m = App.mx(), c = App.celOpen(); if (!c) return; m.cel = { id: c.id, saved: 0, due: s.day + App.celDays(c) }; App.jot('Mulai menabung: ' + c.name + ' (sampai ' + App.dateShort(m.cel.due) + ')'); App.save(); App.render(); };
 // a way back: the money returns to the till; the goal and its day stay
 App.actions['cel.back'] = function () { var m = App.mx(), c = App.celeng(); if (!c || !m.cel.saved) return; App.earn(m.cel.saved, 'Celengan diambil: ' + c.name); m.cel.saved = 0; App.save(); App.render(); };
 App.on('morning', function (news) {
@@ -8590,9 +8600,10 @@ App.on('morning', function (news) {
     App.addRel(c.who, -3); m.cel = null; m.celWait = day + 10; return;
   }
   if (c && (m.cel.due - day === 3 || m.cel.due === day)) news.push('<b>' + c.name + '</b>: ' + (m.cel.due === day ? 'hari terakhir' : 'tiga hari lagi') + ', kurang ' + App.rp(c.target - m.cel.saved) + '.');
-  var o = App.celOpen(); if (!o || day < 4 || s.today.libur || day < (m.celAskAt || 0)) return;
+  var o = App.celOpen(); if (!o || day < 4 || s.today.libur || day < (m.celAskAt || 0) || (App.ajakFamOk && !App.ajakFamOk(o))) return;   // one big ask at a time (app_ajak.js)
   var n = DATA.npcById[o.who];
-  App.offer({ prio: 7, mark: function () { m.celAskAt = day + 7; }, title: o.name, stack: true, vn: { av: n.av, name: n.name, text: App.esc(App.t('"' + o.ask.replace('{tgl}', App.dateShort(day + o.days)) + '"')), res: [App.rp(o.target), 'Tenggat ' + o.days + ' hari', App.CEL_GIFT[o.id]] },
+  var dd = App.celDays(o);
+  App.offer({ prio: 2, mark: function () { m.celAskAt = day + (s.level >= 12 ? 10 : 14); }, title: o.name, stack: true, vn: { av: n.av, name: n.name, text: App.esc(App.t('"' + o.ask.replace('{tgl}', App.dateShort(day + dd)) + '"')), res: [App.rp(o.target), 'Tenggat ' + dd + ' hari', App.CEL_GIFT[o.id]] },
     buttons: [{ label: 'Mulai menabung', fn: function () { App.actions['cel.start'](); } }, { label: 'Belum sanggup', sub: ' (bisa mulai kapan saja di Dompet)', cls: 'd' }] });
 });
 App.actions['cel.put'] = function (n) {
@@ -8775,7 +8786,7 @@ App.actions['cab.andalan'] = function (id) { var c = App.state.cabang; if (!c) r
     if (c) { var left = m.cel.due - s.day; out += '<div class="news"><b>' + c.name + '</b> — ' + App.rp(m.cel.saved) + ' dari ' + App.rp(c.target) + '<small class="' + (left <= 3 ? 'warn' : 'dim') + '" style="display:block">Sampai ' + App.dateShort(m.cel.due) + ' (' + (left > 0 ? left + ' hari lagi' : 'hari terakhir') + ') · ' + App.CEL_GIFT[c.id] + '</small><div class="meter"><div class="xp" style="width:' + (m.cel.saved / c.target * 100) + '%"></div></div><div class="cart-b top"><button class="pill y" data-act="cel.put" data-arg="50000"' + (s.cash < 50000 ? ' disabled' : '') + '>Setor Rp50.000</button><button class="pill y" data-act="cel.put" data-arg="250000"' + (s.cash < 250000 ? ' disabled' : '') + '>Setor Rp250.000</button></div>' + (m.cel.saved ? '<button class="pill d wide" data-act="cel.back">Ambil kembali ' + App.rp(m.cel.saved) + '</button>' : '') + '</div>'; }
     else { var nx = App.celNext(), can = App.celOpen();
       out += !nx ? '<div class="news good">Semua celengan sudah penuh. Ibu bangga.</div>'
-        : '<div class="row r3' + (can ? '' : ' dimrow') + '"><div class="th">' + Art.obj(can ? 'coin' : 'lock') + '</div><div><b>' + nx.name + ' · ' + App.rp(nx.target) + '</b><small>' + App.CEL_GIFT[nx.id] + '. ' + (can ? nx.days + ' hari sejak mulai.' : s.chapter < nx.bab ? 'Terbuka di Bab ' + nx.bab + '.' : 'Bisa dicoba lagi ' + App.dateShort(m.celWait) + '.') + '</small></div>' + (can ? '<button class="pill y" data-act="cel.start">Mulai</button>' : '') + '</div>'; }
+        : '<div class="row r3' + (can ? '' : ' dimrow') + '"><div class="th">' + Art.obj(can ? 'coin' : 'lock') + '</div><div><b>' + nx.name + ' · ' + App.rp(nx.target) + '</b><small>' + App.CEL_GIFT[nx.id] + '. ' + (can ? App.celDays(nx) + ' hari sejak mulai.' : s.chapter < nx.bab ? 'Terbuka di Bab ' + nx.bab + '.' : 'Bisa dicoba lagi ' + App.dateShort(m.celWait) + '.') + '</small></div>' + (can ? '<button class="pill y" data-act="cel.start">Mulai</button>' : '') + '</div>'; }
     if (m.arisan) out += '<div class="news">Arisan RT: minggu <b>' + m.arisan.week + ' dari 8</b>, setor Rp50.000 tiap Senin.' + (m.arisan.week >= m.arisan.turn ? ' Giliranmu sudah keluar.' : ' Giliranmu belum keluar.') + '</div>';
     var wr = m.waRutin, wrRow = wr ? '<div class="row r3 own"><div class="th">' + Art.obj('phone') + '</div><div><b>Rutin WA tiap ' + App.HARI[wr.dow] + '</b><small>' + App.esc(wr.who) + ': ' + App.waRutinText(wr) + ', diambil 12.00. Dia kabari paginya.</small></div><button class="pill d" data-act="wa.rutinStop">Berhenti</button></div>' : '';
     if (m.standing || m.flags.stdAsked || wr) out += '<div class="sec">Pesanan tetap</div>' + (m.standing || m.flags.stdAsked ? '<div class="row r3' + (m.standing ? ' own' : '') + '"><div class="th">' + Art.obj('box') + '</div><div><b>Pesanan tetap Jumat</b><small>10 porsi untuk kantor Mbak Nisa, diambil 11.00.</small></div><button class="pill ' + (m.standing ? 'y' : 'd') + '" data-act="std.toggle">' + (m.standing ? 'Jalan' : 'Mulai') + '</button></div>' : '') + wrRow;
@@ -9265,12 +9276,16 @@ App.afterTasks = function (lines) {
 };
 /* ---------- level: what the next one opens ---------- */
 App.actions['lvl.next'] = function () {
-  var s = App.state; if (s.level >= Engine.MAX_LEVEL) return; var nx = s.level + 1, need = Engine.xpNeed(s.level);
+  var s = App.state;
+  if (s.level >= Engine.MAX_LEVEL) { var nd = Engine.xpNeed(s.level); App.modal({ title: 'Bintang Juragan', html: '<p>Level tertinggi sudah tercapai. Tiap bar XP penuh sekarang jadi satu <b>Bintang Juragan</b>, tampil di kartu wartegmu.</p><div class="meter"><div class="xp" style="width:' + Math.min(100, s.xp / nd * 100) + '%"></div></div><p class="center dim small">★ ' + (s.juragan || 0) + ' · ' + s.xp + ' / ' + nd + ' XP</p>', buttons: [{ label: 'Tutup' }] }); return; }
+  var nx = s.level + 1, need = Engine.xpNeed(s.level);
   var ds = DATA.recipesAtLevel(nx).filter(function (id) { return s.recipes.indexOf(id) < 0; }), tl = function (id) { return App.toolBlocked(id) ? App.toolLine(id) : DATA.dishById[id].name; };
   App.modal({ title: 'Level ' + nx, html: '<div class="meter"><div class="xp" style="width:' + Math.min(100, s.xp / need * 100) + '%"></div></div><p class="center dim small">' + s.xp + ' / ' + need + ' XP</p>' +
     (ds.length ? '<p>Resep:</p><div class="chips">' + ds.map(function (id) { return '<span class="chip' + (App.toolBlocked(id) ? ' lockc' : '') + '">' + tl(id) + '</span>'; }).join('') + '</div>' : '') + App.unlockHtml(s.level, nx), buttons: [{ label: 'Tutup' }] });
 };
 // a new dish is "baru" from the first time it is cooked, for three days; regulars who like it are told
+// past the last level: a full bar is a star, said once each time
+App.wrap('addXp', function (old, a) { var s = App.state, j0 = s.juragan || 0, r = old.apply(App, a); if ((s.juragan || 0) > j0) App.toast('★ <b>Bintang Juragan ke-' + s.juragan + '</b>. Kerja kerasmu tetap dihitung.', 'good'); return r; });
 App.wrap('addXp', function (old, a) {
   var s = App.state, before = s.recipes.slice(); old.apply(App, a); if (s.recipes.length === before.length) return;
   var v = App.prog(); s.recipes.forEach(function (id) {
@@ -9353,7 +9368,7 @@ App.kursusCost = function () { return Math.min(400000, 100000 + 25000 * App.stat
 App.actions['kartu.open'] = function () {
   var s = App.state, m = App.mx(), top = Object.keys(m.mastery || {}).sort(function (a, b) { return m.mastery[b] - m.mastery[a]; })[0], stars = Engine.stars(s.rep);
   App.modal({ title: App.esc(s.warteg.name), html: '<div class="kartu"><div class="k-top">' + (top ? Art.dish(top) : Art.dish('nasi')) + '<div><b>' + Engine.stageName(s.level) + '</b><span>Level ' + s.level + ' · hari ke-' + s.day + (stars ? ' · ' + stars + '★' : '') + '</span></div></div>' +
-    '<div class="k-grid"><div><b>' + (s.stats.served || 0) + '</b><span>pelanggan</span></div><div><b>' + App.rp(m.bestRev || 0) + '</b><span>hari terbaik</span></div><div><b>' + s.recipes.length + '</b><span>resep</span></div><div><b>' + (m.best || 0) + '×</b><span>pas beruntun</span></div></div>' +
+    (s.juragan || (s.pg && Object.keys(s.pg).length) ? '<p class="center k-jur">' + (s.juragan ? '★ ' + s.juragan + ' Bintang Juragan' : '') + (s.juragan && s.pg && Object.keys(s.pg).length ? ' · ' : '') + (s.pg && Object.keys(s.pg).length ? 'Cap juragan ' + Object.keys(s.pg).length + '/' + DATA.POSTGAME.length : '') + '</p>' : '') + '<div class="k-grid"><div><b>' + (s.stats.served || 0) + '</b><span>pelanggan</span></div><div><b>' + App.rp(m.bestRev || 0) + '</b><span>hari terbaik</span></div><div><b>' + s.recipes.length + '</b><span>resep</span></div><div><b>' + (m.best || 0) + '×</b><span>pas beruntun</span></div></div>' +
     (top ? '<p class="center">Paling laris: <b>' + DATA.dishById[top].name + '</b></p>' : '') + '</div>', buttons: [{ label: 'Tutup' }] });
 };
 
@@ -11666,7 +11681,8 @@ App.on('morning', function (news) {
       While she is away Rumah Ibu is quiet and no evening scene of hers comes. A new last goal: Setoran haji Ibu (Bab 5).
    2. Proyek kampung at the Balai: three one-time projects (lampu jalan, got, bak sampah), each drawn in the street and each
       with one lasting effect on something that already exists (evening crowd, banjir, kebersihan and tikus).
-   Everything is said in words first: Pak Haji Rahmat tells you about the projects once; Ibu says goodbye and hello. */
+   Everything is said in words first: Pak Haji Rahmat asks for each project in turn (through the one-ask slot of app_ajak.js);
+   Ibu says goodbye, calls once from Mekkah, and says hello. */
 'use strict';
 
 /* ---------- Umrah Ibu: nine days away ---------- */
@@ -11676,7 +11692,7 @@ App.ibuAway = function (day) { var u = App.state && App.state.more && App.state.
   var c = App.CELENG.filter(function (x) { return x.id === 'umrah'; })[0];
   if (c) c.end = '"Alhamdulillah, Nak. Ibu bisa berangkat sama rombongan pengajian." Ibu nangis sambil meluk kamu.';
   // the last goal: the hajj deposit, the real setoran awal (the queue is years long; registering is the thing)
-  App.CELENG.push({ id: 'haji', name: 'Setoran haji Ibu', target: 25000000, who: 'ibu', bab: 5, days: 90, ask: 'Nak, setoran awal haji sekarang dua puluh lima juta. Antrenya bertahun-tahun, tapi Ibu pengen daftar selagi masih kuat. Kalau bisa sebelum {tgl}.', end: '"Ibu udah dapat nomor porsi, Nak." Ibu megang kertasnya kayak megang ijazah.' });
+  App.CELENG.push({ id: 'haji', name: 'Setoran haji Ibu', target: 25000000, who: 'ibu', bab: 5, days: 90, ask: 'Nak, setoran awal haji sekarang dua puluh lima juta. Antrenya bertahun-tahun, tapi Ibu pengen daftar selagi masih kuat. Kalau bisa sebelum {tgl}.', end: '"Ibu udah dapat nomor porsi, Nak. Katanya berangkatnya masih belasan tahun lagi, tapi Ibu tenang." Ibu megang kertasnya kayak megang ijazah.' });
   App.CEL_GIFT.haji = 'Doa Ibu tiap pagi: +5 energi';
   // no goal of Ibu's is asked while she is away
   var open = App.celOpen; App.celOpen = function () { var o = open.apply(App, arguments); return o && o.who === 'ibu' && App.ibuAway() ? null : o; };
@@ -11684,6 +11700,7 @@ App.ibuAway = function (day) { var u = App.state && App.state.more && App.state.
   var put = App.actions['cel.put'];
   App.actions['cel.put'] = function () {
     var m = App.mx(), had = App.celHas('umrah'); put.apply(App, arguments);
+    if (App.celHas('haji') && !m.hajiDay) m.hajiDay = App.state.day;
     if (had || !App.celHas('umrah') || m.umrah) return;
     var s = App.state, go = s.day + 1, clash = function (d) { var se = App.season(d); return se.ramadan || se.lebaran || se.mudik || se.syawal; };
     for (var k = 0; k < 90; k++) { var ok = true; for (var d = go; d < go + App.UMRAH_DAYS + 1; d++) if (clash(d)) { ok = false; break; } if (ok) break; go++; }
@@ -11698,12 +11715,35 @@ App.on('morning', function (news, pending) {
     u.said = 1;
     pending.push({ title: 'Ibu berangkat umrah', stack: true, vn: { av: ibu.av, name: ibu.name, text: App.esc(App.t('"Ibu berangkat dulu ya, Nak. Jaga warteg, jaga badan. Ibu doain dari sana."')), res: ['Pulang ' + App.dateShort(u.back)] }, buttons: [{ label: 'Hati-hati, Bu' }] });
   }
+  if (s.day === u.go + 3 && !u.call && App.ibuAway()) { u.call = 1; pending.push(App.mekkahCall(u)); }
   if (s.day >= u.back && !u.home) {
-    u.home = 1; s.energy = Math.min(100, s.energy + 10); Engine.applyRep(s.rep, { warga: 3 }); App.addRel('ibu', 5);
+    var half = u.tired ? 0.5 : 1;                                 // she pushed through without a wheelchair: she comes home tired
+    u.home = 1; s.energy = Math.min(100, s.energy + Math.round(10 * half)); Engine.applyRep(s.rep, { warga: Math.round(3 * half) }); App.addRel('ibu', 5);
     DATA.NPC.forEach(function (n) { if (!n.family && s.npcs[n.id] && s.npcs[n.id].visits > 0) App.addRel(n.id, 2); });
     App.jot('Ibu pulang umrah, bawa kurma dan air zamzam');
-    pending.push({ title: 'Ibu pulang', stack: true, vn: { av: ibu.av, name: ibu.name, text: App.esc(App.t('"Assalamualaikum, Nak! Ibu pulang. Ini kurma sama air zamzam, bagi ke langganan, ya."')), res: ['+10 energi', 'Warga +3', 'Langganan senang'] }, buttons: [{ label: 'Alhamdulillah, Bu' }] });
+    pending.push({ title: 'Ibu pulang', stack: true, vn: { av: ibu.av, name: ibu.name, text: App.esc(App.t('"Assalamualaikum, Nak! Ibu pulang. Ini kurma sama air zamzam, bagi ke langganan, ya."')), res: u.tired ? ['+5 energi', 'Warga +1', 'Ibu masih capek'] : ['+10 energi', 'Warga +3', 'Langganan senang'] }, buttons: [{ label: 'Alhamdulillah, Bu' }] });
   }
+});
+// one video call from Mekkah on the fourth day: one of three real things, each with a way that costs less
+App.mekkahCall = function (u) {
+  var s = App.state, ibu = DATA.npcById.ibu, k = ['dam', 'kursi', 'titip'][Math.floor(App.rand() * 3)], say = function (t) { return { av: ibu.av, name: ibu.name, text: App.esc(App.t(t)) }; };
+  var pay = function (n, what) { return s.cash >= n && App.spend(n, what, true); };
+  if (k === 'dam') return { title: 'Telepon dari Mekkah', stack: true, vn: say('"Nak, Ibu kelewatan miqat, belum niat ihram. Kata ustaz harus bayar dam, satu setengah juta."'), buttons: [
+    { label: 'Saya transfer, Bu', sub: ' (Rp1.500.000)', disabled: s.cash < 1500000, fn: function () { if (pay(1500000, 'Dam umrah Ibu')) App.addRel('ibu', 3); } },
+    { label: 'Minta travel nalangin separuh', sub: ' (Rp750.000)', cls: 'd', fn: function () { pay(750000, 'Dam umrah Ibu (separuh)'); App.addRel('ibu', -2); } }] };
+  if (k === 'kursi') return { title: 'Telepon dari Mekkah', stack: true, vn: say('"Nak, kaki Ibu pegel banget. Teman-teman nyewa kursi roda buat tawaf, delapan ratus ribu."'), buttons: [
+    { label: 'Sewa aja, Bu', sub: ' (Rp800.000)', disabled: s.cash < 800000, fn: function () { if (pay(800000, 'Sewa kursi roda Ibu')) App.addRel('ibu', 3); } },
+    { label: '"Ibu kuat kok, Nak"', cls: 'd', fn: function () { u.tired = 1; } }] };
+  return { title: 'Telepon dari Mekkah', stack: true, vn: say('"Nak, tetangga pada nitip kurma ajwa sama sajadah. Kalau dibeliin semua, sejuta."'), buttons: [
+    { label: 'Beliin semua, Bu', sub: ' (Rp1.000.000, Warga +3)', disabled: s.cash < 1000000, fn: function () { if (pay(1000000, 'Titipan oleh-oleh tetangga')) Engine.applyRep(s.rep, { warga: 3 }); } },
+    { label: 'Bilang aja nggak sempat', cls: 'd' }] };
+};
+// manasik: a month after the hajj deposit, once (asked again two weeks later if not now)
+App.on('morning', function (news, pending) {
+  var s = App.state, m = App.mx(), ibu = DATA.npcById.ibu; if (!m.hajiDay || m.manasik || s.day < (m.manasikAt || m.hajiDay + 30) || App.ibuAway() || s.today.libur || s.today.mudik) return;
+  pending.push({ title: 'Manasik haji', stack: true, vn: { av: ibu.av, name: ibu.name, text: App.esc(App.t('"Nak, pengajian ngadain manasik haji tiap Ahad. Biayanya satu setengah juta. Ibu pengen ikut biar nanti nggak bingung."')) }, buttons: [
+    { label: 'Ikut aja, Bu. Saya bayarin', sub: ' (Rp1.500.000)', disabled: s.cash < 1500000, fn: function () { if (App.spend(1500000, 'Manasik haji Ibu', true)) { m.manasik = 'ikut'; App.addRel('ibu', 6); App.jot('Ibu ikut manasik haji'); } } },
+    { label: 'Nanti aja ya, Bu', cls: 'd', fn: function () { if (m.manasikAt) { m.manasik = 'nanti'; App.addRel('ibu', -1); } else m.manasikAt = s.day + 14; } }] });
 });
 // Rumah Ibu while she is away: a quiet house, nothing spent
 (function () {
@@ -11713,23 +11753,18 @@ App.on('morning', function (news, pending) {
 
 /* ---------- Proyek kampung (Balai Warga) ---------- */
 App.PROYEK = [
-  { id: 'lampu', flag: 'proyekLampu', name: 'Lampu jalan gang', cost: 5000000, gift: 'Gang terang: pelanggan setelah 18.00 +15%' },
-  { id: 'got', flag: 'proyekGot', name: 'Perbaiki got depan', cost: 8000000, gift: 'Banjir dan genangan jauh lebih jarang' },
-  { id: 'sampah', flag: 'proyekSampah', name: 'Bak dan gerobak sampah RT', cost: 6000000, gift: 'Warteg lebih lama bersih, tikus nggak datang lagi' }
+  { id: 'lampu', flag: 'proyekLampu', name: 'Lampu jalan gang', cost: 5000000, gift: 'Gang terang: pelanggan setelah 18.00 +15%',
+    ask: '"Nak, gang kita gelap kalau malam. Warga patungan pasang lampu jalan, tapi masih kurang lima juta. Wartegmu mau bantu?"', done: '"Alhamdulillah, Nak. Sabtu malam warga kerja bakti pasang tiangnya. Gang kita nggak gelap lagi.' },
+  { id: 'got', flag: 'proyekGot', name: 'Perbaiki got depan', cost: 8000000, gift: 'Banjir dan genangan jauh lebih jarang',
+    ask: '"Nak, got depan mampet terus, tiap hujan airnya naik ke jalan. Mau dicor ulang, kurang delapan juta. Bisa bantu lagi?"', done: '"Got depan udah dicor ulang, Nak. Hujan deras pun airnya langsung lewat.' },
+  { id: 'sampah', flag: 'proyekSampah', name: 'Bak dan gerobak sampah RT', cost: 6000000, gift: 'Warteg lebih lama bersih, tikus nggak datang lagi',
+    ask: '"Nak, sampah di ujung gang numpuk, tikusnya ke mana-mana. RT mau beli gerobak sama bak sampah, kurang enam juta."', done: '"Gerobaknya udah jalan tiap pagi, Nak. Bak sampahnya ditaruh di depan wartegmu, ya.' }
 ];
 App.proyekOpen = function () { var s = App.state; return s.chapter >= 4 && s.level >= 10; };
 App.proyekHas = function (id) { var p = App.PROYEK.filter(function (x) { return x.id === id; })[0]; return !!(p && App.state.flags[p.flag]); };
-// told once, in words, by the elder of the kampung (the morning's one question, a talk)
-App.on('morning', function () {
-  var s = App.state, m = App.mx(); if (m.flags.proyekAsk || !App.proyekOpen() || s.today.libur || s.today.mudik) return;
-  var h = DATA.npcById.haji;
-  App.offer({ prio: 6, kind: 'talk', mark: function () { m.flags.proyekAsk = s.day; }, title: 'Proyek kampung', stack: true,
-    vn: { av: h.av, name: h.name, text: App.esc(App.t('"Nak, warga lagi ngumpulin dana benerin kampung: lampu jalan, got, bak sampah. Kalau mau ikut, mampir ke balai, ya."')) },
-    buttons: [{ label: 'Nanti saya mampir, Pak' }] });
-});
 App.proyekHtml = function () {
   var s = App.state;
-  return '<p>Sekali bayar, manfaatnya terus. Namamu ditulis di papan balai.</p><div class="list">' + App.PROYEK.map(function (p) {
+  return '<p>Pak Haji Rahmat ngajak satu per satu. Sekali bayar, manfaatnya terus.</p><div class="list">' + App.PROYEK.filter(function (p) { return s.flags[p.flag] || App.ajakOpened('kp:' + p.id); }).map(function (p) {
     var own = !!s.flags[p.flag];
     return '<div class="row r3' + (own ? ' own' : '') + '"><div class="th">' + Art.obj(p.id === 'lampu' ? 'lampu' : p.id === 'got' ? 'rain' : 'trash') + '</div><div><b>' + p.name + '</b><small>' + p.gift + '.</small></div>' +
       (own ? '<span class="pill d" aria-disabled="true">Sudah</span>' : '<button class="pill y" data-act="kp.buy" data-arg="' + p.id + '"' + (s.cash < p.cost ? ' disabled' : '') + '>' + App.rp(p.cost) + '</button>') + '</div>';
@@ -11739,19 +11774,21 @@ App.proyekHtml = function () {
   var more = App.balaiMore;
   App.balaiMore = function (btns) {
     if (more) more.apply(App, arguments);
-    if (!App.proyekOpen()) return;
-    var left = App.PROYEK.filter(function (p) { return !App.state.flags[p.flag]; }).length;
-    btns.unshift({ label: 'Proyek kampung', sub: left ? ' (' + left + ' belum jalan)' : ' (semua jalan)', fn: function () { App.modal({ title: 'Proyek kampung', stack: true, html: App.proyekHtml(), buttons: [{ label: 'Tutup', cls: 'd' }] }); } });
+    var st = App.state, seen = App.PROYEK.filter(function (p) { return st.flags[p.flag] || App.ajakOpened('kp:' + p.id); });
+    if (!seen.length) return;                                     // nothing until Pak Haji has asked
+    var wait = seen.filter(function (p) { return !st.flags[p.flag]; }).length;
+    btns.unshift({ label: 'Proyek kampung', sub: wait ? ' (' + wait + ' nunggu dana)' : ' (' + seen.length + ' sudah jalan)', fn: function () { App.modal({ title: 'Proyek kampung', stack: true, html: App.proyekHtml(), buttons: [{ label: 'Tutup', cls: 'd' }] }); } });
   };
 })();
 App.actions['kp.buy'] = function (id) {
-  var s = App.state, p = App.PROYEK.filter(function (x) { return x.id === id; })[0]; if (!p || s.flags[p.flag] || !App.proyekOpen()) return;
+  var s = App.state, p = App.PROYEK.filter(function (x) { return x.id === id; })[0]; if (!p || s.flags[p.flag] || !App.ajakOpened('kp:' + id)) return;
   if (!App.spend(p.cost, 'Proyek kampung: ' + p.name)) return;
   s.flags[p.flag] = true; Engine.applyRep(s.rep, { warga: 5 }); App.addRel('haji', 4); App.addXp(40); App.sfx('level');
   App.jot('Proyek kampung: <b>' + p.name + '</b>');
   var h = DATA.npcById.haji;
   App.ui.modal = null; App.ui.queue = App.ui.queue.filter(function (q) { return q.title !== 'Proyek kampung' && q.title !== 'Balai Warga'; });
-  App.modal({ title: p.name, stack: true, vn: { av: h.av, name: h.name, text: App.esc(App.t('"Alhamdulillah. Minggu ini langsung dikerjain warga. Nama wartegmu kami tulis di papan balai."')), res: [p.gift, 'Warga +5'] }, buttons: [{ label: 'Sama-sama, Pak' }] });
+  var all = App.PROYEK.every(function (x) { return s.flags[x.flag]; }); if (all) { s.flags.plakat = true; App.jot('Warga kasih papan <b>Warung Peduli Kampung</b>'); }
+  App.modal({ title: 'Kerja bakti', stack: true, vn: { av: h.av, name: h.name, text: App.esc(App.t(p.done + (all ? ' Warga juga patungan bikin papan kecil buat wartegmu."' : '"'))), res: [p.gift, 'Warga +5'].concat(all ? ['Papan Warung Peduli Kampung'] : []) }, buttons: [{ label: 'Sama-sama, Pak' }] });
   App.save(); App.render();
 };
 // the lasting effects, each on something that is already there
@@ -11774,6 +11811,9 @@ App.on('scene', function (o) {
       g += '<ellipse cx="' + (x + 10) + '" cy="466" rx="12" ry="2.5" fill="#000" opacity=".2"/><path d="M' + (x + 1) + ' 440h18l-2 25h-14z" fill="' + b[0] + '"/><rect x="' + x + '" y="436" width="20" height="5" rx="2" fill="' + b[1] + '"/><rect x="' + (x + 7) + '" y="433" width="6" height="3" rx="1.5" fill="' + b[1] + '"/><path d="M' + (x + 6) + ' 446v14M' + (x + 10) + ' 446v14M' + (x + 14) + ' 446v14" stroke="#000" stroke-opacity=".18" stroke-width="1.4"/>';
     });
   }
+  if (f.plakat) {                                                 // the kampung's thank-you: a small wooden plaque on the pillar by the door
+    g += '<g transform="translate(611 300)"><rect x="0" y="0" width="34" height="22" rx="2" fill="#6b4422"/><rect x="2" y="2" width="30" height="18" rx="1.5" fill="none" stroke="#e2b04e" stroke-width="1.2"/><path d="M7 8h20M9 12h16M11 16h12" stroke="#f3e2b0" stroke-width="1.4" stroke-linecap="round"/><path d="M17 -6l-6 6M17 -6l6 6" stroke="#3a2a1a" stroke-width="1"/></g>';
+  }
   if (f.proyekLampu) {                                            // a street lamp at the corner of the warteg; it glows at night
     var lx = 1000;
     g += '<rect x="' + (lx - 2.5) + '" y="250" width="5" height="216" fill="#4a5056"/><rect x="' + (lx - 6) + '" y="458" width="12" height="8" rx="1.5" fill="#3a3f44"/><path d="M' + lx + ' 252q0-14-22-14h-6" stroke="#4a5056" stroke-width="4" fill="none"/><path d="M' + (lx - 40) + ' 236h20l-3 7h-14z" fill="#3a3f44"/>' +
@@ -11783,6 +11823,193 @@ App.on('scene', function (o) {
   }
   return g;
 });
+
+
+/* ===== app_ajak.js ===== */
+/* app_ajak.js — v0.10 eleventh pass: the big things you pay for come as a person asking, one at a time (owner: "not just spam
+   buying this buying that"). Also: Bu Sum's menu of the month, Pak Darto's sarapan, and what the post-game challenges give.
+
+   THE SLOT. One big ask is open at a time: a family celengan (app_daily.js), a proyek kampung (app_kampung.js) or one of the
+   eight big upgrades below. While one is open nothing else is asked.
+   - asked only when the cash is at least 40% of the cost, never while a chapter goal asks you to spend money, and not before
+     the gap after the last one (5–20 days, from the cost against an average week);
+   - "Bayar sekarang" pays; "Kumpulin dulu" keeps the slot (the thing is open in the shop / at the Balai) until paid, or for
+     21 days, after which the person withdraws kindly and it simply stays buyable; "Nanti dulu" asks again 14 days later
+     (10 late), and after the third "nanti" it is just open in the shop;
+   - renovation is a Bab 4 goal: when that chapter waits for it, it is asked first, past the gap and the busy rule.
+   Family goals keep their deadline (a family has dates); the rest has none but holds the slot (see above). */
+'use strict';
+
+/* ---------- people who are not regulars ---------- */
+DATA.npcById.sum = { id: 'sum', name: 'Bu Sum', role: 'Penjual sayur', extra: true, fav: [], beats: [], av: { skin: '#c99064', hair: '#7a3a2a', style: 'hijab', shirt: '#6b7d3a', old: 1 } };
+
+/* ---------- the asks ---------- */
+var baseLock = App.upLock;                                         // the shop's lock before stories (level, chapter)
+App.AJAK = [
+  { key: 'motor:0', up: 'motor', lv: 0, who: 'ibu', when: function (s) { return s.level >= 4 && s.day >= 10; }, text: '"Nak, motor Bapak di belakang rumah sayang kalau nganggur. Diservis aja, pasang keranjang. Ke pasar jadi cepat."' },
+  { key: 'tv:0', up: 'tv', lv: 0, who: 'ucup', when: function (s) { return s.level >= 5; }, text: '"Bang, Timnas main minggu depan. Pasang TV, dijamin warga nobar di sini. Yang nunggu juga jadi betah."' },
+  { key: 'renov:0', up: 'renov', lv: 0, who: 'ratna', ctx: function (s) { return s.today.weather === 'hujan'; }, when: function (s) { return s.level >= 6; }, text: '"Nak, cat warteg udah kusam, lantainya retak. Kalau mau dicat ulang dan dikeramik, silakan. Tapi sewanya jadi lima ratus ribu seminggu, ya."' },
+  { key: 'ac:0', up: 'ac', lv: 0, who: 'darto', ctx: function (s) { return s.today.weather === 'terik'; }, when: function (s) { return s.level >= 10; }, text: '"Bang, panas banget di sini. Orang kantor jadi males makan lama. Pasang AC, pasti pada betah."' },
+  { key: 'renov:1', up: 'renov', lv: 1, who: 'ratna', when: function (s) { return s.level >= 10; }, text: '"Nak, wartegmu udah rame banget. Kalau mau direnovasi biar modern, saya izinkan. Sewanya jadi tujuh ratus lima puluh ribu seminggu."' },
+  { key: 'gerobak:0', up: 'gerobak', lv: 0, who: 'lilis', when: function (s) { return s.level >= 11; }, text: '"Bang, gimana kalau di depan warteg dipasang gerobak gorengan? Orang lewat pasti mampir."' },
+  { key: 'kp:lampu', kp: 'lampu', who: 'haji', when: function () { return App.proyekOpen(); } },
+  { key: 'kp:got', kp: 'got', who: 'haji', when: function () { return App.proyekOpen() && App.proyekHas('lampu'); } },
+  { key: 'kp:sampah', kp: 'sampah', who: 'haji', when: function () { return App.proyekOpen() && App.proyekHas('got'); } },
+  { key: 'neon:0', up: 'neon', lv: 0, who: 'kevin', when: function (s) { return s.level >= 14; }, text: '"Bang, tiap aku bikin video malam, wartegmu nggak kelihatan. Pasang papan neon, biar kelihatan dari ujung jalan."' },
+  { key: 'tenda:0', up: 'tenda', lv: 0, who: 'haji', when: function (s) { return s.level >= 15; }, text: '"Nak, antrean wartegmu sampai ke jalan. Kalau siang panas, kasihan. Pasang tenda teduh, ya."' }
+];
+App.ajakByKey = {}; App.AJAK.forEach(function (d) { App.ajakByKey[d.key] = d; });
+App.STORY_UP = {}; App.AJAK.forEach(function (d) { if (d.up) App.STORY_UP[d.key] = 1; });
+App.ajakState = function () { var m = App.mx(); m.ajakOpen = m.ajakOpen || {}; m.ajakNo = m.ajakNo || {}; m.ajakNext = m.ajakNext || {}; m.ajakSeen = m.ajakSeen || {}; return m; };
+App.ajakOpened = function (key) { var m = App.state && App.state.more; return !!(m && m.ajakOpen && m.ajakOpen[key]); };
+App.ajakDone = function (d) { return d.up ? App.up(d.up) > d.lv : App.proyekHas(d.kp); };
+App.ajakCost = function (d) { if (d.kp) return App.PROYEK.filter(function (p) { return p.id === d.kp; })[0].cost; return App.upCost(d.up, DATA.upgById[d.up].levels[d.lv]); };
+App.ajakName = function (d) { return d.kp ? App.PROYEK.filter(function (p) { return p.id === d.kp; })[0].name : DATA.upgById[d.up].levels[d.lv].label; };
+App.ajakText = function (d) { return d.kp ? App.PROYEK.filter(function (p) { return p.id === d.kp; })[0].ask : d.text; };
+App.ajakRetry = function () { return App.state.level >= 12 ? 10 : 14; };
+App.ajakGapFor = function (cost) { return Math.max(5, Math.min(20, Math.round(cost / Math.max(App.avgProfit7(), 150000) / 2))); };
+// a chapter goal that asks you to spend money (the slot waits for it)
+App.chapterSpendBusy = function () {
+  var s = App.state, ch = DATA.CHAPTERS[s.chapter - 1]; if (!ch || s.ending) return false;
+  return ch.obj.some(function (o) {
+    var up = /Perbaiki kulkas/.test(o.label) ? 'kulkas' : /Tebus cobek/.test(o.label) ? 'cobek' : /Renovasi/.test(o.label) ? 'renov' : /Lunasi utang ke pemasok/.test(o.label) ? '' : null;
+    if (up === null) return false; var r = o.check(s); if (r[0] >= r[1]) return false;
+    if (!up) return true; var nx = DATA.upgById[up].levels[App.up(up)]; return !!nx && !baseLock(nx);   // only while it can be bought now
+  });
+};
+// the renovation a Bab 4 goal is waiting for
+App.ajakCritical = function (d) { var s = App.state; return d.up === 'renov' && s.chapter >= 4 && !s.ending && App.chapterSpendBusy(); };
+App.ajakAskable = function (d) {
+  var s = App.state, m = App.ajakState(); if (App.ajakDone(d) || m.ajakOpen[d.key] || (m.ajakNo[d.key] || 0) >= 3 || s.day < (m.ajakNext[d.key] || 0)) return false;
+  if (d.up && (App.up(d.up) !== d.lv || baseLock(DATA.upgById[d.up].levels[d.lv]))) return false;
+  if (d.who === 'ibu' && App.ibuAway && App.ibuAway()) return false;
+  var ok = false; try { ok = d.when(s); } catch (e) { ok = false; }
+  if (!ok) return false;
+  if (!m.ajakSeen[d.key]) m.ajakSeen[d.key] = s.day;
+  return !d.ctx || d.ctx(s) || s.day - m.ajakSeen[d.key] >= 10;    // its moment (rain, heat), or ten days on anyway
+};
+// is the family first? (a celengan of Ibu's or Wawan's that could be asked now)
+App.ajakFamOk = function (o) { var s = App.state, m = App.ajakState(); return !m.ajak && s.day >= (m.ajakGap || 0) && s.cash >= o.target * 0.4; };
+App.ajakFamWaiting = function () { var s = App.state, m = App.mx(), o = App.celOpen(); return !!(o && s.day >= 4 && s.day >= (m.celAskAt || 0) && App.ajakFamOk(o)); };
+App.ajakPerson = function (d) { return DATA.npcById[d.who]; };
+App.ajakCard = function (d, crit) {
+  var s = App.state, m = App.ajakState(), p = App.ajakPerson(d), cost = App.ajakCost(d), name = App.ajakName(d), day = s.day;
+  return { prio: crit ? 1 : 3, kind: 'talk', title: name, stack: true,
+    vn: { av: p.av, name: p.name, text: App.esc(App.t(App.ajakText(d))), res: [App.rp(cost)].concat(d.kp ? [App.PROYEK.filter(function (x) { return x.id === d.kp; })[0].gift] : [DATA.upgById[d.up].levels[d.lv].desc.split('. ')[0]]) },
+    buttons: [
+      { label: 'Bayar sekarang', sub: ' (' + App.rp(cost) + ')', disabled: s.cash < cost, fn: function () { m.ajakOpen[d.key] = 1; App.ajakBuy(d); } },
+      { label: 'Iya, saya kumpulin dulu', sub: d.kp ? ' (bayar di Balai Warga)' : ' (beli di HP → Upgrade)', cls: 'd', fn: function () { m.ajakOpen[d.key] = 1; m.ajak = { key: d.key, since: day }; App.jot('Rencana: <b>' + name + '</b> (' + App.rp(cost) + ')'); App.save(); } },
+      { label: 'Nanti dulu', cls: 'd', fn: function () { m.ajakNo[d.key] = (m.ajakNo[d.key] || 0) + 1; m.ajakNext[d.key] = day + App.ajakRetry(); if (m.ajakNo[d.key] >= 3) m.ajakOpen[d.key] = 1; App.save(); } }] };
+};
+App.ajakBuy = function (d) { if (d.kp) App.actions['kp.buy'](d.kp); else App.actions['up.buy'](d.up); };
+// a story thing has just been paid for (from the card, the shop or the Balai): the slot frees, the gap starts
+App.ajakPaid = function (key) {
+  var s = App.state, m = App.ajakState(), d = App.ajakByKey[key]; if (!d) return;
+  if (m.ajak && m.ajak.key === key) m.ajak = null;
+  m.ajakGap = s.day + App.ajakGapFor(App.ajakCost(d) || 0);
+};
+App.on('morning', function (news, pending) {
+  var s = App.state, t = s.today, m = App.ajakState(), se = App.season(), day = s.day;
+  if (t.libur || t.mudik || se.mudik || se.lebaran) return;
+  if (s.level >= Engine.MAX_LEVEL && !m.l15) m.l15 = day;
+  if (m.ajak) {                                                    // something is being saved for: nothing else is asked
+    var d0 = App.ajakByKey[m.ajak.key];
+    if (!d0 || App.ajakDone(d0)) { m.ajak = null; return; }
+    if (day - m.ajak.since >= 21) {                                // three weeks: they withdraw kindly; it stays open to buy
+      var p0 = App.ajakPerson(d0); m.ajak = null; m.ajakGap = day + 3;
+      pending.push({ title: App.ajakName(d0), stack: true, vn: { av: p0.av, name: p0.name, text: App.esc(App.t(d0.kp ? '"Nggak apa-apa, Nak. Nanti aja kalau ada rezeki. Warga bisa nunggu."' : '"Nggak apa-apa, nanti aja kalau ada rezeki."')), res: [d0.kp ? 'Tetap bisa dibayar di Balai Warga' : 'Tetap ada di HP → Upgrade'] }, buttons: [{ label: 'Makasih, ya' }] });
+    }
+    return;
+  }
+  if (m.cel) return;                                                // a family goal is running
+  var crit = App.AJAK.filter(function (d) { return App.ajakCritical(d) && App.ajakAskable(d); })[0];
+  if (!crit && (day < (m.ajakGap || 0) || App.chapterSpendBusy() || App.ajakFamWaiting())) return;
+  var d = crit || App.AJAK.filter(function (x) { return !App.ajakCritical(x) && App.ajakAskable(x) && s.cash >= App.ajakCost(x) * 0.4; })[0];
+  if (d) App.offer(App.ajakCard(d, !!crit));
+});
+// the shop: these eight are not for sale until someone has brought them up
+var levelKey = new Map(); DATA.UPG.forEach(function (u) { u.levels.forEach(function (l, i) { levelKey.set(l, u.id + ':' + i); }); });
+App.upLock = function (nx) {
+  var l = baseLock.apply(App, arguments); if (l) return l;
+  var key = levelKey.get(nx); if (!key || !App.STORY_UP[key] || App.ajakOpened(key)) return null;
+  return { story: 1, tag: '<span class="lockl" title="Terbuka saat ada yang nawarin">' + Art.obj('lock') + 'Belum ditawari</span>' };
+};
+(function () {
+  var opened = App.upOpenedBy;                                     // a chapter card names only what the chapter itself opened
+  App.upOpenedBy = function (ch) { var s = App.state; return opened.apply(App, arguments).filter(function (label) { return !DATA.UPG.some(function (u) { var nx = u.levels[App.up(u.id)]; return nx && nx.label === label && App.upLock(nx) && App.upLock(nx).story; }); }); };
+  var buy = App.actions['up.buy'];
+  App.actions['up.buy'] = function (id) { var lv = App.up(id), r = buy.apply(this, arguments); if (App.up(id) > lv && App.ajakByKey[id + ':' + lv]) App.ajakPaid(id + ':' + lv); return r; };
+  var kp = App.actions['kp.buy'];
+  App.actions['kp.buy'] = function (id) { var had = App.proyekHas(id), r = kp.apply(this, arguments); if (!had && App.proyekHas(id)) App.ajakPaid('kp:' + id); return r; };
+  var put = App.actions['cel.put'];                                  // a family goal filled: the same gap as any other
+  App.actions['cel.put'] = function () { var m = App.mx(), n0 = (m.celDone || []).length, r = put.apply(this, arguments); if ((m.celDone || []).length > n0) { var c = App.CELENG.filter(function (x) { return x.id === m.celDone[m.celDone.length - 1]; })[0]; App.ajakState().ajakGap = App.state.day + App.ajakGapFor(c ? c.target : 0); } return r; };
+})();
+
+/* ---------- Bu Sum's menu of the month (Bab 3+): one seasonal dish you already know; sell 30 that month ---------- */
+App.MUSIM_GOAL = 30;
+App.musimPool = function (day) {
+  var se = App.season(day), mi = (Engine.monthOf(day) - 1) % 12;
+  if (se.ramadan) return ['kolak', 'tahu_isi', 'risol', 'bakwan', 'opor_ayam'];
+  if (mi === 0) return ['nasi_kuning', 'ayam_goreng', 'telur_balado', 'orek_tempe'];
+  if (mi >= 3 && mi <= 7) return ['soto_tauco', 'sop_ayam', 'sop_iga', 'sayur_lodeh', 'opor_ayam'];
+  return ['pecel', 'gado_gado', 'urap', 'rujak', 'sayur_asem'];
+};
+App.musimWhy = function (day) { var se = App.season(day), mi = (Engine.monthOf(day) - 1) % 12; return se.ramadan ? 'Bulan puasa, takjil dicari orang.' : mi === 0 ? 'Agustusan, orang suka yang meriah.' : mi >= 3 && mi <= 7 ? 'Musim hujan, orang cari yang berkuah.' : 'Lagi panas-panasnya, orang cari yang seger.'; };
+App.on('morning', function (news, pending) {
+  var s = App.state, m = App.mx(), mon = Engine.monthOf(s.day), mu = m.musim;
+  if (mu && mu.month !== mon) m.musim = mu = null;                 // a new month: last month's is over, kindly
+  if (mu && mu.n >= App.MUSIM_GOAL && !mu.said) {
+    mu.said = 1; var b = DATA.npcById.sum;
+    Engine.applyRep(s.rep, { populer: 2, warga: 1 }); App.addMastery(mu.id, 10); App.addXp(40); App.jot('Menu bulan ini laris: <b>' + DATA.dishById[mu.id].name + '</b>');
+    pending.push({ title: 'Menu bulan ini', stack: true, vn: { av: b.av, name: b.name, text: App.esc(App.t('"Wah, ' + DATA.dishById[mu.id].name.toLowerCase() + '-mu laris, ya, Bang! Bulan depan saya kabari lagi."')), res: ['Populer +2', 'Warga +1', 'Makin mahir'] }, buttons: [{ label: 'Makasih, Bu Sum' }] });
+  }
+  if (s.chapter < 3 || mu || m.musimAsk === mon || Engine.dateOf(s.day) > 7 || s.today.libur || s.today.mudik) return;
+  var last = m.musimLast, pool = App.musimPool(s.day).filter(function (id) { return s.recipes.indexOf(id) >= 0 && id !== last && DATA.dishById[id] && !App.toolBlocked(id); });
+  if (!pool.length) return;
+  var id = pool[Math.floor(App.rand() * pool.length)], b2 = DATA.npcById.sum, nm = DATA.dishById[id].name;
+  App.offer({ prio: 6, kind: 'talk', mark: function () { m.musimAsk = mon; }, title: 'Menu bulan ini', stack: true,
+    vn: { av: b2.av, name: b2.name, text: App.esc(App.t('"Bang, ' + App.musimWhy(s.day).toLowerCase().replace(/\.$/, '') + '. Bulan ini coba sering bikin ' + nm.toLowerCase() + '. Pasti laku."')), res: ['Jual ' + App.MUSIM_GOAL + ' porsi bulan ini'] },
+    buttons: [{ label: 'Oke, Bu, saya coba', fn: function () { m.musim = { id: id, month: mon, n: 0 }; m.musimLast = id; } }, { label: 'Bulan ini nggak dulu', cls: 'd' }] });
+});
+App.on('close', function () { var s = App.state, mu = App.mx().musim; if (mu && !mu.said) mu.n += (s.today.sold && s.today.sold[mu.id]) || 0; });
+// Jurnal → Tugas: the month's dish and what is being saved for, under the day's tasks
+App.wrap('missionBox', function (old, a) {
+  var box = old.apply(App, a); if (a[0] !== true) return box;
+  var s = App.state, m = App.mx(), mu = m.musim, out = '';
+  if (mu) out += '<div class="cap">Menu bulan ini <small>dari Bu Sum</small></div><div class="obj' + (mu.n >= App.MUSIM_GOAL ? ' ok' : '') + '"><span>Jual ' + DATA.dishById[mu.id].name.toLowerCase() + '</span><b>' + Math.min(mu.n, App.MUSIM_GOAL) + '/' + App.MUSIM_GOAL + '</b></div>';
+  var aj = m.ajak && App.ajakByKey[m.ajak.key];
+  if (aj) out += '<div class="cap">Lagi dikumpulin <small>' + App.ajakPerson(aj).name + '</small></div><div class="obj"><span>' + App.ajakName(aj) + '<small>' + (aj.kp ? 'Bayar di Balai Warga' : 'HP → Upgrade') + '</small></span><b>' + App.rp(App.ajakCost(aj)) + '</b></div>';
+  return box + out;
+});
+
+/* ---------- Pak Darto's sarapan: open at 06.00 for the office crowd (asked once, mid game) ---------- */
+App.on('morning', function () {
+  var s = App.state, m = App.mx(); if (s.policy.sarapan || m.flags.sarapanOk || s.level < 6 || s.chapter < 3 || s.day < (m.sarapanAt || 30) || (m.sarapanNo || 0) >= 3 || App.season().ramadan) return;
+  var d = DATA.npcById.darto;
+  App.offer({ prio: 5, kind: 'talk', mark: function () { m.sarapanAt = s.day + App.ajakRetry(); }, title: 'Sarapan pagi', stack: true,
+    vn: { av: d.av, name: d.name, text: App.esc(App.t('"Bang, anak-anak kantor pada berangkat jam enam. Kalau warteg udah buka, kita sarapan di sini. Nasi uduk juga boleh."')), res: ['Buka 06.00: ramai sebelum 08.00', '−4 energi kalau buka sepagi itu'] },
+    buttons: [{ label: 'Siap, buka jam enam', fn: function () { s.policy.sarapan = true; m.flags.sarapanOk = 1; } }, { label: 'Belum sanggup, Pak', cls: 'd', fn: function () { m.sarapanNo = (m.sarapanNo || 0) + 1; if (m.sarapanNo >= 3) m.flags.sarapanOk = 1; } }] });
+});
+App.wrap('seasonMult', function (old, a) { var m = old.apply(App, a), s = App.state; return s.policy.sarapan && !App.season().ramadan ? m * (a[0] === 6 ? 2.2 : a[0] === 7 ? 1.3 : 1) : m; });
+App.wrap('openService', function (old, a) {
+  var s = App.state, early = s.policy.sarapan && s.clock < 7 * 60 && s.clock >= 5 * 60 && !(App.isSahurTime && App.isSahurTime()) && !s.today.opened, r = old.apply(App, a);
+  if (early && App.svc) { App.useEnergy(4); App.feed('Buka pagi buat sarapan: −4 energi.'); }
+  return r;
+});
+App.actions['set.sarapan'] = function () { var s = App.state; s.policy.sarapan = !s.policy.sarapan; App.save(); App.render(); };
+
+/* ---------- the post-game challenges: a person, and something that stays (money no longer means much by then) ---------- */
+(function () {
+  var G = {
+    pg_bintang: ['kevin', '"Bang! Videoku tentang wartegmu masuk daftar warteg terbaik se-Jakarta. Komennya rame banget!"', 'Masuk daftar warteg terbaik: Populer +5', { populer: 5 }],
+    pg_layani: ['haji', '"Nak, di pengajian tadi nama wartegmu disebut. Katanya tiga ribu orang udah makan di sini. Barakallah."', 'Disebut di pengajian: Warga +5', { warga: 5 }],
+    pg_resep: ['rini', '"Bang, lima puluh resep? Ajarin anak saya masak, ya. Biar nggak beli makan terus."', 'Juru masak kampung: Rasa +3', { rasa: 3 }],
+    pg_ach: ['tono', '"Bang, aku tempel semua piagammu di tembok, ya. Biar orang lihat!"', 'Tembok penuh piagam: Populer +3', { populer: 3 }],
+    pg_cabang: ['gunawan', '"Cabangmu sekarang lebih rame dari warteg saya dulu. Bapakmu pasti bangga."', 'Diakui Pak Gunawan: Rasa +3, Populer +2', { rasa: 3, populer: 2 }],
+    pg_akrab: ['ibu', '"Nak, sekampung kenal kamu. Ibu nggak pernah sebangga ini."', 'Kebanggaan Ibu: Warga +5', { warga: 5 }]
+  };
+  DATA.POSTGAME.forEach(function (g) { var x = G[g.id]; if (x) { g.who = x[0]; g.line = x[1]; g.gift = x[2]; g.fx = x[3]; } });
+})();
 
 /* ===== generated: release number and embedded app icons ===== */
 App.RELEASE = "0.10.0";
