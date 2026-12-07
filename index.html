@@ -2186,7 +2186,7 @@ button.news.moved{display:block;width:100%;text-align:left;color:#ffe9a3;border:
   function has(s, id) { return (s.upgrades[id] || 0); }
   function close(s, n) { var c = 0; Object.keys(s.npcs).forEach(function (k) { if (!D.npcById[k].family && s.npcs[k].rel >= 55) c++; }); return [c, n]; }
   D.CHAPTERS = [
-    { id: 1, title: 'Bab 1 — Awal Baru', intro: [['ibu', 'Ini kuncinya, Nak. Modal Rp2 juta, sedikit bahan, dan buku resep Bapak.'], ['ibu', 'Alat dapur tinggal kompor, wajan, dan cobek kecil; sisanya Ibu gadaikan ke tetangga. Jadi menunya tujuh dulu.'], ['ibu', 'Kulkasnya rewel, pemasok masih kita utangi Rp500 ribu, dan beberapa pelanggan belum bayar.'], ['ibu', 'Jangan sampai warteg ini tutup ya, Nak. Banyak yang gede di sini.']],
+    { id: 1, title: 'Bab 1 — Awal Baru', intro: [['ibu', 'Ini kuncinya, Nak. Modal Rp2 juta, sedikit bahan, dan buku resep Bapak.'], ['ibu', 'Alat dapur tinggal kompor, wajan, dan cobek kecil; sisanya Ibu gadaikan ke tetangga. Jadi menunya tujuh dulu.'], ['ibu', 'Kulkasnya rewel, pemasok masih kita utangi Rp500 ribu, dan beberapa pelanggan belum bayar.'], ['ibu', 'Jangan sampai warteg ini tutup ya, Nak. Dari Tegal Bapak merantau ke Jogja, dan banyak yang gede di sini.']],
       obj: [{ label: 'Layani 15 pelanggan', check: function (s) { return [s.stats.served, 15]; } }, { label: 'Perbaiki kulkas', check: function (s) { return [has(s, 'kulkas') ? 1 : 0, 1]; } }, { label: 'Bayar tagihan minggu pertama', check: function (s) { return [s.stats.billsPaid, 1]; } }],
       outro: [['ibu', 'Wis seminggu, wartegnya masih buka. Ibu lega.'], ['ibu', 'Buku resep Bapak itu… beberapa halamannya hilang. Mungkin orang-orang lama di gang ini tahu ke mana perginya.']], reward: { cash: 300000, xp: 60 } },
     { id: 2, title: 'Bab 2 — Bangkit Lagi', intro: [['rini', 'Wartegnya hidup lagi! Pelanggan lama pasti balik kalau menunya nambah.'], ['rini', 'Pecel Bapakmu dulu laris, lho. Tapi itu butuh cobek batu yang besar.']],
@@ -2489,7 +2489,7 @@ button.news.moved{display:block;width:100%;text-align:left;color:#ffe9a3;border:
       lines: [['ferry', 'Permisi, Mas. Saya Ferry, manajer Warteg Modern Bahagia. Kami lagi promo diskon 20%. Brosurnya saya taruh di sini ya?'], ['ferry', 'Tenang, cuma persaingan sehat. Yang menang nanti pelanggan.']],
       choices: [{ label: 'Balas pakai Paket Hemat 10 ribu di papan', fx: { paket: 'p10', rep: { populer: 1 } }, reply: '"Paket Hemat Rp10.000" kamu tulis besar-besar. Anak sekolah langsung antre.', keep: 1 },
         { label: 'Lapor Pak RT: spanduknya nutupin gang', fx: { rep: { warga: -1 }, flag: 'lapordRT' }, reply: 'Spanduknya diturunin. Tapi Pak RT bisik-bisik: "Jangan sampai ribut, ya."', keep: 1 },
-        { label: '"Silakan, Mas. Biar rasa yang ngomong."', fx: { rep: { rasa: 1 } }, reply: 'Ferry senyum kaku, terus pergi. Kamu gedein api kompor.' }] },
+        { label: '"Silakan, Mas Ferry. Biar rasa yang ngomong."', fx: { rep: { rasa: 1 } }, reply: 'Ferry senyum kaku, terus pergi. Kamu gedein api kompor.' }] },
     { id: 'rival2', title: 'Pak Darto kepergok', who: 'darto', when: function (s) { return s.flags.rivalOpen && !s.flags.rivalFriend && s.day >= 20 && seen(s, 'darto'); },
       lines: [['darto', '(Pak Darto keluar dari Warteg Modern Bahagia, kaget lihat kamu.)'], ['darto', 'Eh… anu… di sana ada AC-nya. Siang ini panas banget. Tapi sambalnya kalah jauh, sumpah.']],
       choices: [{ label: 'Bercanda: "Pengkhianat!"', fx: { rel: 3 }, reply: 'Pak Darto ngakak. "Besok saya makan dua kali di tempatmu, buat tebus dosa."' },
@@ -2558,8 +2558,10 @@ button.news.moved{display:block;width:100%;text-align:left;color:#ffe9a3;border:
       lines: [['ibu', 'Nak, yang sering duduk di kursi dekat kasir itu… Ibu ajak makan malam di rumah ya, Sabtu.'], ['ibu', 'Ibu masak opor. Ibu cuma mau kenal. Jangan tegang gitu mukanya.']],
       choices: [{ label: '"Iya, Bu. Makasih."', fx: { hati: 3, xp: 40 }, reply: 'Makan malamnya hangat. Waktu pamit, Ibu bungkusin opor sambil bisik, "Ibu suka."', keep: 1 }] },
     { id: 'hati4', title: 'Lamaran', who: 'haji', when: function (s) { return s.flags.hati === 3 && rel(s, D.partner(s)) >= 90; },
-      lines: [['haji', 'Nak, Ibumu minta Bapak jadi juru bicara keluarga. Katanya ada niat baik yang mau disampaikan.'], ['haji', 'Bapak udah tua, tapi kalau soal ngelamar, Bapak masih ingat caranya. Kamu siap?']],
-      choices: [{ label: '"Bismillah. Saya mau serius."', fx: { hati: 4, xp: 150, rep: { warga: 4 } }, reply: 'Bawa seserahan sederhana sama sepanci rendang, dua keluarga ketemu. Jawabannya: "Iya."', keep: 1 },
+      // Version 1 check: in a lamaran the man's family comes to the woman's. A woman owner is the one being proposed to (by Kevin's family).
+      lines: function (s) { return s.player.call === 'Mbak' ? [['haji', 'Nak, keluarga Kevin mau datang ke rumah. Katanya ada niat baik yang mau disampaikan.'], ['haji', 'Ibumu minta Bapak jadi juru bicara keluarga kita. Kalau kamu mau, Bapak yang terima mereka. Kamu siap?']]
+        : [['haji', 'Nak, Ibumu minta Bapak jadi juru bicara keluarga. Katanya ada niat baik yang mau disampaikan.'], ['haji', 'Bapak udah tua, tapi kalau soal ngelamar, Bapak masih ingat caranya. Kamu siap?']]; },
+      choices: [{ label: '"Bismillah. Saya mau serius."', fx: { hati: 4, xp: 150, rep: { warga: 4 } }, reply: function (s) { return s.player.call === 'Mbak' ? 'Keluarga Kevin datang bawa seserahan sederhana. Ibu nyuguhin rendang. Waktu ditanya, kamu jawab: "Iya."' : 'Bawa seserahan sederhana sama sepanci rendang, dua keluarga ketemu. Jawabannya: "Iya."'; }, keep: 1 },
         { label: '"Belum sekarang, Pak."', fx: {}, reply: 'Pak Haji ngangguk. "Yang penting jangan digantung terlalu lama, Nak."' }] },
     /* --- Pak Broto, who is never satisfied (counter side: app_cerita.js) --- */
     { id: 'broto1', title: 'Omongan di warkop', who: 'ucup', when: function (s) { return br(s).n >= 3; },
@@ -2707,7 +2709,7 @@ button.news.moved{display:block;width:100%;text-align:left;color:#ffe9a3;border:
     ];
     return { parts: parts, total: parts.reduce(function (a, p) { return a + p[1]; }, 0) };
   };
-  D.LEGACY_TITLES = [[0, 'Warteg baru buka'], [1500, 'Warteg gang'], [3500, 'Warteg langganan'], [6000, 'Warteg kebanggaan kampung'], [9000, 'Warteg legendaris'], [13000, 'Legenda Jakarta']];
+  D.LEGACY_TITLES = [[0, 'Warteg baru buka'], [1500, 'Warteg gang'], [3500, 'Warteg langganan'], [6000, 'Warteg kebanggaan kampung'], [9000, 'Warteg legendaris'], [13000, 'Legenda Jogja']];
   D.POSTGAME = [
     { id: 'pg_bintang', label: 'Rating 4,8 bintang', check: function (s) { return [Math.round(Engine.stars(s.rep) * 10) / 10, 4.8]; }, reward: 500000 },
     { id: 'pg_layani', label: 'Layani 3.000 pelanggan', check: function (s) { return [s.stats.served, 3000]; }, reward: 750000 },
@@ -3573,7 +3575,10 @@ App.bgVis = function (vw, vh) {
 App.rand = function () { return Engine.rand(App.state); };
 // player-facing text: adapts how residents address the player
 App.t = function (text) {
-  var s = App.state; if (!s || s.player.call === 'Bang') return text;
+  var s = App.state; if (!s || typeof text !== 'string') return text;
+  // Version 1 is set in Jogja: people call a man "Mas" here, not the Jakarta "Bang". Names stay (Bang Ucup, Bang Jali: nicknames).
+  // The saved value stays 'Bang' (older saves), only what is said changes.
+  if (s.player.call !== 'Mbak') return text.replace(/\bAbang\b/g, 'Mas').replace(/\bBang(?=[,.!?…"”]|$|\s(?![A-Z]))/g, 'Mas');
   // "Mas" only when it addresses the player (followed by punctuation), never inside a name like "Mas Andi"
   return text.replace(/\bAbang\b/g, 'Mbak').replace(/\bBang(?=[,.!?…"”]|$|\s(?![A-Z]))/g, 'Mbak').replace(/\bMas(?=[,.!?…"”]|$)/g, 'Mbak').replace(/\bLe(?=[,.!?…"”]|$)/g, 'Nduk').replace(/\bMas(?= [a-z])/g, 'Mbak').replace(/\bLe(?= [a-z])/g, 'Nduk');
 };
@@ -3894,6 +3899,7 @@ App.genAvatar = function (seed, type) {
 App.toastQ = [];
 App.toastMax = function () { return typeof window !== 'undefined' && window.innerWidth <= 640 ? 1 : 2; };
 App.toast = function (text, kind) {
+  text = App.t(text);
   var box = App.$('#toasts'); if (!box) return;
   var same = Array.prototype.filter.call(box.children, function (e) { return e.getAttribute('data-t') === text && !e.classList.contains('out'); })[0];
   if (same) { clearTimeout(same._t); same._t = setTimeout(function () { App.toastOut(same); }, 2600); return; }
@@ -3929,6 +3935,9 @@ App.modalNext = function () {
   App.ui.modal = m; document.body.classList.toggle('modal-open', !!m);   // behind a card the hub panels step away
   if (!m) { box.className = 'hidden'; box.innerHTML = ''; if (App.ui.dirty) App.render(); return; }
   if (!m.buttons || !m.buttons.length) m.buttons = [{ label: 'Oke' }];
+  // Version 1 check: what people say to a woman owner says Mbak/Nduk at the last step, whatever the source forgot (labels stay:
+  // they are the owner's own words to someone else)
+  if (m.title) m.title = App.t(m.title); if (m.html) m.html = App.t(m.html); if (m.vn && m.vn.text) m.vn.text = App.t(m.vn.text);
   if (m.vn) {                                               // conversation: big portrait, name plate, text box, choices
     var v = m.vn, multi = m.buttons.length > 1;
     box.className = 'vn';
@@ -4159,7 +4168,7 @@ App.viewCreate = function () {
     '<h2>Warteg warisan Ibu</h2>' +
     '<label>Namamu<input id="in-name" maxlength="16" value="' + App.esc(c.name || '') + '" placeholder="mis. Sari / Dimas" autocomplete="off"></label>' +
     '<label>Nama warteg<input id="in-warteg" maxlength="22" value="' + App.esc(c.warteg || 'Warteg Bu Rasmin') + '" autocomplete="off"></label>' +
-    '<div class="label">Pelanggan memanggilmu</div><div class="seg">' + ['Bang', 'Mbak'].map(function (x) { return '<button class="seg-b' + (c.call === x ? ' on' : '') + '" data-act="create.call" data-arg="' + x + '">' + x + '</button>'; }).join('') + '</div>' +
+    '<div class="label">Pelanggan memanggilmu</div><div class="seg">' + ['Bang', 'Mbak'].map(function (x) { return '<button class="seg-b' + (c.call === x ? ' on' : '') + '" data-act="create.call" data-arg="' + x + '">' + (x === 'Bang' ? 'Mas' : x) + '</button>'; }).join('') + '</div>' +
     '<button class="pill y big" data-act="create.start">Buka pintu warteg</button>' +
     '<button class="pill d" data-act="go" data-arg="boot">Kembali</button></div></div></div>';
 };
@@ -5475,7 +5484,7 @@ App.endService = function (manual) {
 };
 
 /* ---------- arrivals ---------- */
-App.feed = function (text) { var v = App.svc; if (!v) return; v.feed.unshift(text); v.feed = v.feed.slice(0, 4); var el = document.getElementById('svc-feed'); if (el) el.innerHTML = text; v.dirty = true; };
+App.feed = function (text) { var v = App.svc; if (!v) return; text = App.t(text); v.feed.unshift(text); v.feed = v.feed.slice(0, 4); var el = document.getElementById('svc-feed'); if (el) el.innerHTML = text; v.dirty = true; };
 App.spawn = function (typeId, npcId, opt) {
   var s = App.state, v = App.svc, t = s.today, npc = npcId ? DATA.npcById[npcId] : null; opt = opt || {};
   if (npc) typeId = npc.type;
@@ -6251,7 +6260,7 @@ App.viewPhone = function () {
       App.APPS.filter(function (a) { return !a[3] && App.appShown(a[0]); }).map(function (a) { return '<button class="ph-app" data-act="phone.open" data-arg="' + a[0] + '">' + Art.app(a[0], a[2]) + (badges[a[0]] ? '<em>' + badges[a[0]] + '</em>' : '') + '<span>' + a[1] + '</span></button>'; }).join('') + '</div></div>';
   } else {
     var def = App.APPS.filter(function (a) { return a[0] === app; })[0] || [app, { kabar: 'Kabar', 'm:pasar': 'Pasar Kampung', 'm:super': 'Supermarket' }[app] || app];
-    var view = (App.phoneViews[app] ? App.phoneViews[app]() : '').split('<!--FOOT-->');   // a footer (the shopping cart) sits below the list, never over it
+    var view = App.t(App.phoneViews[app] ? App.phoneViews[app]() : '').split('<!--FOOT-->');   // a footer (the shopping cart) sits below the list, never over it
     body = '<div class="ph-head"><b>' + def[1] + '</b><span class="good">' + App.rp(s.cash) + '</span></div><div class="ph-body">' + view[0] + '</div>' + (view[1] ? '<div class="ph-cart">' + view[1] + '</div>' : '');
   }
   var unread = (s.notifs || []).filter(function (n) { return !n.seen && n.kind === 'bad'; }).length;   // the red dot only counts problems you may have missed
@@ -7076,7 +7085,7 @@ App.andalanResult = function () {
   else if (r < 0.4) App.dayNote('Andalan ' + name + ' kurang laku (' + sold + '/' + made + '). ' + ((s.prices[id] || 0) > App.fairFor(id) * 1.02 ? 'Harganya ' + App.rp(s.prices[id]) + ', kemahalan walau sudah jadi andalan.' : 'Harganya sudah pas, masaknya yang kebanyakan.'));
 };
 
-App.dayNote = function (html) { var t = App.state.today; (t.notes = t.notes || []).push(html); };
+App.dayNote = function (html) { var t = App.state.today; (t.notes = t.notes || []).push(App.t(html)); };
 
 /* ---------- change for a group that pays separately ---------- */
 App.DENOMS = [500, 1000, 2000, 5000, 10000, 20000];
@@ -7529,7 +7538,7 @@ App.staffMudik = function () {
 };
 // a day spent in Tegal: the warteg is closed, one scene per day
 App.TEGAL = [
-  { title: 'Di jalan pantura', lines: [['ibu', 'Bus berangkat subuh dari terminal. Macet di Cikampek, macet lagi di Brebes.'], ['ibu', 'Lihat, Nak, warung telur asin di pinggir jalan. Kita beli buat oleh-oleh langganan, ya?']],
+  { title: 'Di jalan ke Tegal', lines: [['ibu', 'Bus berangkat subuh dari Terminal Giwangan. Macet di Ajibarang, macet lagi di Bumiayu.'], ['ibu', 'Lihat, Nak, warung telur asin di pinggir jalan. Kita beli buat oleh-oleh langganan, ya?']],
     choices: [{ label: 'Beli telur asin Brebes (Rp60.000)', need: 60000, fx: { cash: -60000, flag: 'olehOleh' }, reply: 'Dua puluh butir telur asin dibungkus koran. Langganan pasti senang.' }, { label: 'Tidur saja di bus', fx: { energy: 10 }, reply: 'Kamu terlelap sampai Tegal.' }] },
   { title: 'Dapur Mbah', lines: [['ibu', 'Mbah sudah menunggu di depan rumah, langsung mengajak ke dapur.'], ['ibu', 'Mbah: "Warteg itu asalnya dari sini, Le. Kamu harus bisa kupat glabed. Kuahnya kuning, kental, jangan pelit santan."']],
     choices: [{ label: 'Belajar kupat glabed dari Mbah', fx: { recipe: 'kupat_glabed', rel: 4 }, reply: 'Mbah memukul tanganmu pelan waktu kamu mengaduk terlalu cepat. "Pelan. Sabar. Kayak hidup."' }] },
@@ -7537,7 +7546,7 @@ App.TEGAL = [
     choices: [{ label: 'Ikut ke alun-alun, minta resep sate', fx: { recipe: 'sate_kambing' }, reply: 'Si penjual tertawa: "Rahasianya kambing muda, Mas. Sama kecap Tegal." Dia menuliskan bumbunya di kertas rokok.' }, { label: 'Ikut takbiran keliling', fx: { rel: 3, energy: -5 }, reply: 'Suaramu serak, hatimu penuh.' }] },
   { title: 'Idul Fitri', lines: [['ibu', 'Pagi Lebaran. Salat Id di lapangan, lalu sungkem ke Mbah. "Ngapunten lahir batin, Mbah."'], ['ibu', 'Mbah menyelipkan amplop dan berbisik: "Warteg itu bukan cuma jualan, Le. Itu tempat orang kecil makan dengan martabat."']],
     choices: [{ label: 'Sungkem dan salami semua saudara', fx: { rel: 6, cash: 100000 }, reply: 'Pipimu dicubit sebelas tante. Amplop dari Mbah berisi Rp100.000.' }] },
-  { title: 'Halal bihalal', lines: [['ibu', 'Hari terakhir di Tegal. Keluarga besar berkumpul, makan soto tauco buatan Bulik.'], ['ibu', 'Bulik: "Ini tauco asli Tegal. Bawa sebotol, Le, buat warteg di Jakarta."']],
+  { title: 'Halal bihalal', lines: [['ibu', 'Hari terakhir di Tegal. Keluarga besar berkumpul, makan soto tauco buatan Bulik.'], ['ibu', 'Bulik: "Ini tauco asli Tegal. Bawa sebotol, Le, buat warteg di Jogja."']],
     choices: [{ label: 'Bawa pulang resep & sebotol tauco', fx: { recipe: 'soto_tauco', addIng: { tauco: 1 } }, reply: 'Ibu memandangimu di bus pulang: "Mbah bangga sama kamu."' }] }
 ];
 App.mudikDay = function () {
@@ -7712,7 +7721,7 @@ App.doaMorning = function (news) {
    (cabang), the legacy score and post-game goals. */
 
 /* ---------- journal: lasting decisions and milestones ---------- */
-App.jot = function (text) { var s = App.state; s.journal = s.journal || []; s.journal.unshift({ day: s.day, text: text }); if (s.journal.length > 120) s.journal.pop(); };
+App.jot = function (text) { var s = App.state; s.journal = s.journal || []; s.journal.unshift({ day: s.day, text: App.t(text) }); if (s.journal.length > 120) s.journal.pop(); };
 
 /* ---------- more effect keys for story choices ---------- */
 (function () {
@@ -12177,7 +12186,7 @@ App.actions['set.sarapan'] = function () { var s = App.state; s.policy.sarapan =
 /* ---------- the post-game challenges: a person, and something that stays (money no longer means much by then) ---------- */
 (function () {
   var G = {
-    pg_bintang: ['kevin', '"Bang! Videoku tentang wartegmu masuk daftar warteg terbaik se-Jakarta. Komennya rame banget!"', 'Masuk daftar warteg terbaik: Populer +5', { populer: 5 }],
+    pg_bintang: ['kevin', '"Bang! Videoku tentang wartegmu masuk daftar warteg terbaik se-Jogja. Komennya rame banget!"', 'Masuk daftar warteg terbaik: Populer +5', { populer: 5 }],
     pg_layani: ['haji', '"Nak, di pengajian tadi nama wartegmu disebut. Katanya tiga ribu orang udah makan di sini. Barakallah."', 'Disebut di pengajian: Warga +5', { warga: 5 }],
     pg_resep: ['rini', '"Bang, lima puluh resep? Ajarin anak saya masak, ya. Biar nggak beli makan terus."', 'Juru masak kampung: Rasa +3', { rasa: 3 }],
     pg_ach: ['tono', '"Bang, aku tempel semua piagammu di tembok, ya. Biar orang lihat!"', 'Tembok penuh piagam: Populer +3', { populer: 3 }],
