@@ -238,7 +238,7 @@ div.face.q{background:#2c2e33;display:grid;place-items:center;font:400 30px var(
 .sec{font:400 20px/1 var(--num);letter-spacing:.06em;color:var(--y);margin:14px 2px 6px}
 .lockl{display:inline-flex;align-items:center;gap:6px;font:700 12.5px var(--lab);letter-spacing:.06em;text-transform:uppercase;color:#bdbab0;background:rgba(255,255,255,.06);padding:6px 10px 5px;border-radius:5px;white-space:nowrap;box-shadow:inset 0 0 0 1px var(--line)} .lockl .art{width:14px;flex:none;opacity:.8}
 .list+p,.list+.sec{margin-top:12px}
-.tbl{width:100%;border-collapse:collapse;font-size:13.5px;margin-bottom:8px} .tbl td{padding:5px 6px;border-bottom:1px solid var(--line)} .tbl td:last-child{text-align:right;white-space:nowrap} .tbl tr.total td{font:700 16px var(--lab);border-top:2px solid var(--y);border-bottom:0}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px;margin-bottom:8px} .tbl td{padding:5px 6px;border-bottom:1px solid var(--line)} .tbl td:last-child{text-align:right;white-space:nowrap}
 .tbl.bill{margin:8px 0} .tbl.bill small{display:block;color:var(--dim);font-size:11.5px} .tbl.bill .sum td{border-bottom:0} .tbl.price td.qty{justify-content:flex-end} .tbl.price td.qty span{min-width:92px} .tbl td .art{width:26px;display:inline-block;vertical-align:middle;margin-right:6px}
 .rep-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:6px;margin-bottom:10px} .rep-grid div{background:rgba(255,255,255,.05);border-radius:6px;padding:7px 9px 5px} .rep-grid span{font:600 11.5px var(--lab);letter-spacing:.08em;color:var(--dim);text-transform:uppercase;display:block} .rep-grid b{font:400 24px/1 var(--num);letter-spacing:.03em}
 .review{background:rgba(255,255,255,.05);border-radius:6px;padding:8px 10px;margin-bottom:6px} .review b{color:var(--y)} .review p{margin:3px 0 0;font-size:13.5px}
@@ -876,6 +876,14 @@ details.fold{margin-top:10px} details.fold>summary{cursor:pointer;padding:9px 12
 .linkb{background:none;border:0;padding:2px 0;color:var(--y,#f6c21c);font:600 12.5px var(--body);text-decoration:underline;cursor:pointer}
 /* ===== v0.14.0 ===== */
 .rep-info{display:grid;gap:4px;margin:8px 0 2px;font-size:13px;color:#d9d6cc} .rep-info .bsk{color:var(--y,#f6c21c);font-weight:600}
+/* fourteenth pass: money as a short list of things, and seven bars in Dompet */
+.mlist{margin:2px 0 6px;background:rgba(255,255,255,.04);border-radius:8px;padding:2px 10px}
+.mrow{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.25} .mrow:last-child{border-bottom:0}
+.mrow svg.art.mi{width:22px;height:22px;flex:none} .mrow span{flex:1;min-width:0} .mrow b{font-weight:700;white-space:nowrap}
+.mtag{font-style:normal;font-size:11px;font-weight:600;padding:1px 6px;border-radius:5px;margin-left:6px;background:rgba(246,194,28,.16);color:var(--y,#f6c21c);white-space:nowrap} .mtag.d{background:rgba(255,255,255,.08);color:#b9b6ac}
+.mnote{margin:4px 2px 8px;font-size:12.5px;color:#b9b6ac}
+.wbars{display:flex;justify-content:center;gap:8px;height:84px;margin:4px 0 0} .wbars button{flex:0 1 42px;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:3px;background:none;border:0;padding:0;cursor:pointer;color:#b9b6ac;font-size:11px;min-width:0}
+.wbars i{display:block;border-radius:4px 4px 0 0;background:var(--green);opacity:.55} .wbars i.neg{background:#ff7468} .wbars button.on i{opacity:1} .wbars button.on small{color:#fff;font-weight:700} .wbars small{text-align:center;font-size:11px;flex:none}
 .upm{font-style:normal;font-weight:700;color:#5fbf5a;margin-left:2px}
 
 /* ================= v0.7: the counter gets the room, fingers get the size, big screens get the scale ================= */
@@ -2146,7 +2154,7 @@ button.news.moved{display:block;width:100%;text-align:left;color:#ffe9a3;border:
   /* ---------- daily missions & achievements ---------- */
   D.MISSIONS = [
     { id: 'serve', text: 'Layani {n} pelanggan', base: 8, per: 2.5, reward: 24000, key: 'served' },
-    { id: 'perfect', text: '{n} pesanan sempurna', base: 4, per: 1.6, reward: 28000, key: 'perfect', hint: 'Piring, sambal, dan permintaan persis (✓ di Sajikan).' },
+    { id: 'perfect', text: '{n} pesanan pas', base: 4, per: 1.6, reward: 28000, key: 'perfect', hint: 'Piring, sambal, dan permintaan persis (✓ di Sajikan).' },
     { id: 'happy', text: 'Buat {n} pelanggan puas', base: 3, per: 1.5, reward: 28000, key: 'happy', hint: 'Pesanan pas, nggak lama nunggu.' },
     { id: 'cook', text: 'Masak {n} kali', base: 4, per: 0.5, reward: 20000, key: 'batches', hint: 'Masak cepat, teliti, dan Masak lagi dihitung.' },
     { id: 'drinks', text: 'Jual {n} minuman', base: 5, per: 1.5, reward: 20000, key: 'drinks', need: function (s) { return s.recipes.filter(function (id) { return D.dishById[id].cat === 'minum'; }).length >= 2; } },
@@ -2168,7 +2176,7 @@ button.news.moved{display:block;width:100%;text-align:left;color:#ffe9a3;border:
     { id: 'pahlawan', name: 'Pahlawan Perut', desc: 'Layani 1.000 pelanggan.', check: function (s) { return [s.stats.served, 1000]; } },
     { id: 'kucing', name: 'Kucing Sultan', desc: 'Kasih makan si Oyen 5 kali sampai dia betah.', check: function (s) { return [s.stats.catFed, 5]; } },
     { id: 'lunas', name: 'Utang Lunas', desc: 'Buku utang kosong setelah pernah berisi 10 catatan.', check: function (s) { return [s.stats.debtsCleared + (s.stats.debtsForgiven || 0) >= 10 && s.debts.length === 0 ? 1 : 0, 1]; } },
-    { id: 'hafal', name: 'Sudah Hafal', desc: '50 pesanan sempurna.', check: function (s) { return [s.stats.perfect, 50]; } },
+    { id: 'hafal', name: 'Sudah Hafal', desc: '50 pesanan pas.', check: function (s) { return [s.stats.perfect, 50]; } },
     { id: 'bersih', name: 'Kinclong', desc: 'Jaga warteg tetap bersih 7 hari berturut-turut.', check: function (s) { return [s.stats.cleanStreak || 0, 7]; } },
     { id: 'sahabat', name: 'Orang Kampung', desc: 'Dengarkan semua cerita 5 warga.', check: function (s) { var n = 0; D.NPC.forEach(function (p) { if (!p.family && s.npcs[p.id].beat >= p.beats.length) n++; }); return [n, 5]; } },
     { id: 'dermawan', name: 'Meja Pojok', desc: 'Gratiskan makan 10 orang yang kesusahan.', check: function (s) { return [s.stats.freeMeals, 10]; } }
@@ -2691,7 +2699,7 @@ button.news.moved{display:block;width:100%;text-align:left;color:#ffe9a3;border:
   // the legacy score: everything you built, one number
   D.legacy = function (s) {
     var parts = [
-      ['Pelanggan dilayani', Math.floor(s.stats.served / 4)], ['Pesanan sempurna', Math.floor(s.stats.perfect / 2)],
+      ['Pelanggan dilayani', Math.floor(s.stats.served / 4)], ['Pesanan pas', Math.floor(s.stats.perfect / 2)],
       ['Reputasi', Math.round(((s.rep.rasa || 0) + (s.rep.layanan || 0) + (s.rep.populer || 0) + (s.rep.warga || 0)) * 1.5)],
       ['Resep dikuasai', s.recipes.length * 20], ['Halaman resep Bapak', s.pages * 100], ['Pencapaian', Object.keys(s.ach).length * 80],
       ['Warga yang akrab', D.NPC.filter(function (n) { return !n.family && s.npcs[n.id] && s.npcs[n.id].rel >= 55; }).length * 60],
@@ -3365,6 +3373,7 @@ var Art = {};
     upload: '<path d="M50 70V16M28 38l22-22 22 22" stroke="currentColor" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="12" y="78" width="76" height="12" rx="4" fill="currentColor"/>'
   };
   Art.objRaw = function (name) { return OBJ[name] || ''; };   // the bare drawing (100×100), to place inside a scene
+  Art.objHas = function (name) { return !!OBJ[name]; };
   Art.obj = function (name, cls) { return svg('0 0 100 100', OBJ[name] || OBJ.box, cls || 'art obj'); };
   Art.has = function (name) { return !!OBJ[name]; };
 
@@ -3653,21 +3662,34 @@ App.importSave = function (text) {
 // v0.10 (owner: "all I care about is expense and profit … I get confused by cash flow in the app and the day's summary"):
 // ONE set of numbers. A day is Masuk, Keluar and Untung (= Masuk − Keluar), the same in the report and in Dompet. What happens
 // after the day is closed (evening shopping, a side job) is booked on tomorrow, so the days add up to the cash you hold.
-App.OUT_CAT = [[/^Belanja/, 'belanja'], [/^(Gaji|THR|Bonus|Kenaikan gaji|Tunjangan|Upah)/, 'gaji'], [/^(Sewa|Listrik|Internet|Bunga|Tagihan|Uang keamanan)/, 'tagihan']];
-App.OUT_NAME = [['belanja', 'Belanja'], ['gaji', 'Gaji'], ['tagihan', 'Tagihan'], ['alat', 'Alat'], ['lain', 'Lainnya']];
-App.bookNext = function () { var m = App.mx(); return m.next || (m.next = { 'in': 0, out: 0, cat: {} }); };
+App.OUT_CAT = [[/^Belanja/, 'belanja'], [/^(Gaji|THR|Bonus|Kenaikan gaji|Tunjangan|Upah)/, 'gaji'], [/^(Sewa|Listrik|Internet|Bunga|Tagihan|Uang keamanan)/, 'tagihan'], [/^Perbesar cabang/, 'alat']];
+App.IN_CAT = [[/^(Penjualan|Tip|Pesan|Katering|Pencairan saldo|Lapak|Festival|Angkringan|Bazar|Titip|Bagi hasil|Rak warteg|Setoran cabang|Mitra cabang|Andalan cabang)/, 'jual'], [/^(Utang|Bon bulanan|Kasbon|Cicilan|Pinjaman kembali|Wawan nyicil)/, 'utang'], [/^(Tugas|Pencapaian|Hadiah|Tantangan|Juara|Undian|Makin terampil)/, 'hadiah']];
+App.moneyCat = function (list, label) { var c = 'lain'; list.forEach(function (x) { if (x[0].test(label)) c = x[1]; }); return c; };
+App.moneyName = function (label) { return String(label).split(':')[0].split(' (')[0]; };
+// fourteenth pass: the day's money as a short list of things (t.items), the way the report and Dompet show it.
+// A kind that comes many times (sales, shopping, wages, bills, debts paid, prizes) is one row; anything else is its own row.
+App.ITEM_GROUP = { jual: 'Jualan', belanja: 'Belanja', gaji: 'Gaji', tagihan: 'Tagihan', utang: 'Utang dibayar', hadiah: 'Hadiah' };
+App.itemAdd = function (box, cat, label, amt) {
+  var key = (amt > 0 ? '+' : '-') + (App.ITEM_GROUP[cat] ? cat : App.moneyName(label)), it = box[key] || (box[key] = { l: String(label), c: cat, a: 0, n: 0 });
+  it.a += amt; it.n++;
+};
+App.bookNext = function () { var m = App.mx(); return m.next || (m.next = { 'in': 0, out: 0, items: {} }); };
+// after closing, money is tomorrow's (m.next); it keeps its rows, which show "semalam" in tomorrow's report
 App.earn = function (amt, label) {
   var s = App.state, t = s.today; amt = Math.round(amt); if (amt <= 0) return;
-  s.cash += amt; if (t.closed) App.bookNext()['in'] += amt; else t.cashIn += amt; App.log(label, amt);
+  var bk = t.closed ? App.bookNext() : null;
+  s.cash += amt; if (bk) bk['in'] += amt; else t.cashIn += amt;
+  App.itemAdd(bk ? (bk.items || (bk.items = {})) : (t.items || (t.items = {})), App.moneyCat(App.IN_CAT, label), label, amt);
+  App.log(label, amt);
 };
 // returns false if not enough cash (unless force). Forced payments may push cash negative.
 App.spend = function (amt, label, force, cat) {
   var s = App.state, t = s.today; amt = Math.round(amt); if (amt <= 0) return true;
   if (!force && s.cash < amt) { App.toast('Uang tidak cukup (' + App.rp(amt) + ')', 'bad'); return false; }
-  if (!cat) { cat = 'lain'; App.OUT_CAT.forEach(function (c) { if (c[0].test(label)) cat = c[1]; }); }
-  var bk = t.closed ? App.bookNext() : null, by = bk ? bk.cat : (t.out || (t.out = {}));
-  s.cash -= amt; if (bk) bk.out += amt; else t.cashOut += amt; by[cat] = (by[cat] || 0) + amt;
-  if (cat === 'lain') { var nm = String(label).split(':')[0].split(' (')[0], top = bk ? bk.top : t.lainTop; if (!top || amt > top[1]) { if (bk) bk.top = [nm, amt]; else t.lainTop = [nm, amt]; } }   // so "Lainnya" can say what it mostly was
+  if (!cat) cat = App.moneyCat(App.OUT_CAT, label);
+  var bk = t.closed ? App.bookNext() : null;
+  s.cash -= amt; if (bk) bk.out += amt; else t.cashOut += amt;
+  App.itemAdd(bk ? (bk.items || (bk.items = {})) : (t.items || (t.items = {})), cat, label, -amt);
   App.log(label, -amt); return true;
 };
 App.log = function (label, amt) { var s = App.state; s.ledger.push({ d: s.day, l: label, a: amt }); if (s.ledger.length > 80) s.ledger.shift(); };
@@ -3717,7 +3739,7 @@ App.addDebt = function (who, npc, amount, rel) {
 // The single place story/event effects are applied. Returns array of human-readable result strings.
 App.applyFx = function (fx, ctx) {
   var s = App.state, out = []; fx = fx || {}; ctx = ctx || {};
-  if (fx.cash) { if (fx.cash > 0) App.earn(fx.cash, ctx.label || 'Cerita'); else App.spend(-fx.cash, ctx.label || 'Cerita', true); out.push((fx.cash > 0 ? '+' : '') + App.rp(fx.cash)); }
+  if (fx.cash) { var who = ctx.npc && DATA.npcById[ctx.npc] ? DATA.npcById[ctx.npc].name : '', lb = ctx.label && ctx.label !== who ? ctx.label : who ? (fx.cash > 0 ? 'Dari ' : 'Untuk ') + who : 'Cerita'; if (fx.cash > 0) App.earn(fx.cash, lb); else App.spend(-fx.cash, lb, true); out.push((fx.cash > 0 ? '+' : '') + App.rp(fx.cash)); }
   if (fx.loanBack) { App.earn(s.flags.ucupLoan ? fx.loanBack : 0, 'Pinjaman kembali'); if (s.flags.ucupLoan) out.push('+' + App.rp(fx.loanBack)); }
   if (fx.energy) { s.energy = Engine.clamp(s.energy + fx.energy, 0, 100); out.push((fx.energy > 0 ? '+' : '') + fx.energy + ' energi'); }
   if (fx.rel && ctx.npc) { App.addRel(ctx.npc, fx.rel); out.push((fx.rel > 0 ? '+' : '') + fx.rel + ' hubungan'); }
@@ -4896,7 +4918,7 @@ App.finalizeDay = function () {
   App.checkAchievements(lines);
   var cogs = 0; Object.keys(t.sold).forEach(function (k) { var dk = DATA.dishById[k]; cogs += (dk.titip ? App.jarShare(App.titipById(dk.titip)) : Engine.dishCost(dk, DATA.ingById)) * t.sold[k]; });   // a jar's cost is what goes back to its owner
   var sum = { notes: t.notes || [], day: s.day, cogs: Math.round(cogs), revenue: t.revenue, profit: t.cashIn - t.cashOut, served: t.served, perfect: t.perfect, happy: t.happy, why: t.why || {}, left: t.left, full: t.full, waste: t.waste, sold: (function () { var o = {}; Object.keys(t.sold).forEach(function (k) { if (!DATA.dishById[k].titip) o[k] = t.sold[k]; }); return o; })(), avgSat: Math.round(avgSat), utang: t.utang, tips: t.tips, cashIn: t.cashIn, cashOut: t.cashOut, lines: lines, reviews: revs, libur: !!t.libur };
-  sum.out = t.out || {}; sum.lainTop = t.lainTop || null; sum.loan = t.loanMove || 0; t.closed = true;                   // from here on, money is tomorrow's (App.earn / App.spend)
+  sum.items = t.items || {}; sum.loan = t.loanMove || 0; t.closed = true;                   // from here on, money is tomorrow's (App.earn / App.spend)
   s.history.push(sum); if (s.history.length > 35) s.history.shift();
   App.save();
   App.render();
@@ -4923,52 +4945,63 @@ App.plateIndex = function (order) {
   ((order && order.items) || []).forEach(function (it) { var d = DATA.dishById[it.id]; if (d && d.price > 0) { a += App.priceOf(it.id) * it.n; f += App.fairPrice(d) * it.n; } });
   return f ? a / f : App.priceIndex();
 };
-// where the money went, in one line (only what is not zero); "Lainnya" names its biggest item
-App.outLine = function (out, top) {
-  var bits = App.OUT_NAME.filter(function (c) { return out && out[c[0]]; }).map(function (c) { return c[1] + ' ' + App.rpk(out[c[0]]) + (c[0] === 'lain' && top ? ' (' + App.esc(top[0]) + ')' : ''); });
-  return bits.length ? '<p class="rep-out">Keluar: ' + bits.join(' · ') + '</p>' : '';
+// the day's money as a short list: an icon, a name, green + or red −. At most eight rows (the smallest fold into "Lainnya").
+App.ITEM_ICON = { jual: 'coin', utang: 'page', hadiah: 'medal', belanja: 'basket', gaji: 'wok', tagihan: 'bill', alat: 'renov' };
+App.moneyRows = function (items, tag) {
+  var list = Object.keys(items || {}).map(function (k) { return items[k]; }).filter(function (x) { return x.a; }).sort(function (a, b) { return Math.abs(b.a) - Math.abs(a.a); });
+  if (list.length > 8) {
+    var keep = list.slice(0, 7), fold = {}; list.slice(7).forEach(function (x) { var k = x.a > 0 ? '+' : '-'; fold[k] = fold[k] || { l: 'Lainnya', c: 'lain', a: 0, n: 2 }; fold[k].a += x.a; });
+    list = keep.concat(Object.keys(fold).map(function (k) { return fold[k]; }));
+  }
+  list.sort(function (a, b) { return (b.a > 0) - (a.a > 0) || Math.abs(b.a) - Math.abs(a.a); });
+  return list.map(function (x) {
+    var g = App.ITEM_GROUP[x.c], name = x.c === 'jual' || x.c === 'belanja' ? g : g && x.n > 1 ? g : x.n > 1 ? App.moneyName(x.l) : x.l;
+    var own = String(x.l).split(' ')[0].toLowerCase(), ic = x.c === 'alat' && Art.objHas(own) ? own : App.ITEM_ICON[x.c] || (x.a > 0 ? 'heart' : 'box');   // a new fan shows the fan
+    var tg = (x.s ? '<em class="mtag">semalam</em>' : tag ? '<em class="mtag">' + tag + '</em>' : '') + (x.c === 'alat' ? '<em class="mtag d">alat baru</em>' : '');
+    return '<div class="mrow">' + Art.obj(ic, 'art mi') + '<span>' + App.esc(name) + tg + '</span><b class="' + App.moneyCls(x.a) + '">' + (x.a > 0 ? '+' : '') + App.rpk(x.a) + '</b></div>';
+  }).join('');
 };
-App.loanLine = function (a) { return a ? '<p class="rep-out">Koperasi: ' + (a > 0 ? 'pinjam ' : 'cicil ') + App.rp(Math.abs(a)) + ' (bukan Masuk/Keluar).</p>' : ''; };
+// what the numbers do not hold: credit still out, food thrown away, a koperasi loan (one small line, only what is there)
+App.moneyNote = function (utang, waste, loan) {
+  var b = [];
+  if (utang) b.push('masih diutang pelanggan ' + App.rpk(utang));
+  if (waste) b.push('terbuang ' + App.rpk(waste));
+  if (loan) b.push((loan > 0 ? 'pinjam koperasi ' : 'cicil koperasi ') + App.rpk(Math.abs(loan)) + (loan > 0 ? ' (bukan untung)' : ' (bukan rugi)'));
+  return b.length ? '<p class="mnote">' + b.join(' · ').replace(/^./, function (c) { return c.toUpperCase(); }) + '</p>' : '';
+};
+App.moneyCls = function (v) { return v > 0 ? 'good' : v < 0 ? 'bad' : ''; };
 App.weekSum = function () { var w = 0; App.state.history.slice(-7).forEach(function (x) { w += x.profit; }); return w; };
-// v0.10: the report on one screen. Three numbers, where the money went, the customers in one line, tomorrow's reminders.
-// Under "Rincian" the same three numbers are taken apart so that the rows add up to them.
+// v0.10: the report on one screen: three numbers, the customers in one line, the week, tomorrow's reminders. Under "Rincian":
+// the money as a short list of things (App.moneyRows), one small note line, then news and reviews.
 App.showReport = function (sum, fresh) {
-  var s = App.state, cin = sum.cashIn || 0, cout = sum.cashOut || 0, gone = (sum.left || 0) + (sum.full || 0), out = sum.out || {};
+  var s = App.state, cin = sum.cashIn || 0, cout = sum.cashOut || 0, gone = (sum.left || 0) + (sum.full || 0);
   var ks = Object.keys(sum.why || {}).sort(function (a, b) { return sum.why[b] - sum.why[a]; });
-  var info = sum.lines.filter(function (r) { return !r[1]; }), bsk = info.filter(function (r) { return /^Besok/.test(r[0]); }), rest = info.filter(function (r) { return !/^Besok/.test(r[0]); });
-  var sales = Math.min(cin, Math.max(0, (sum.revenue || 0) + (sum.tips || 0) - (sum.utang || 0))), cats = App.OUT_NAME.filter(function (c) { return out[c[0]]; }), known = cats.reduce(function (a, c) { return a + out[c[0]]; }, 0);
-  var row = function (l, v, cls) { return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + l + '</td><td class="' + (v < 0 ? 'bad' : 'good') + '">' + App.rp(v) + '</td></tr>'; };
+  var info = sum.lines.filter(function (r) { return !r[1] || r[2] === 'info'; });   // amounts are already rows of the money list
+  var bsk = info.filter(function (r) { return /^Besok/.test(r[0]); }), rest = info.filter(function (r) { return !/^Besok/.test(r[0]); });
+  var big = function (l, v, cls) { return '<div><span>' + l + '</span><b class="' + cls + '">' + App.rp(v) + '</b></div>'; };
   var wk = App.weekSum(), sunday = fresh && Engine.dow(sum.day) === 6, wr = sunday ? Engine.weeklyReport(s.history) : null;
-  var html = '<div class="rep-grid three"><div><span>Masuk</span><b class="good">' + App.rp(cin) + '</b></div><div><span>Keluar</span><b class="bad">' + App.rp(cout) + '</b></div><div><span>Untung</span><b class="' + (sum.profit < 0 ? 'bad' : 'good') + '">' + App.rp(sum.profit) + '</b></div></div>' +
-    App.outLine(out, sum.lainTop) + App.loanLine(sum.loan) +
-    (s.history.length > 1 ? '<p class="rep-out">7 hari terakhir: <b class="' + (wk < 0 ? 'bad' : 'good') + '">' + App.rp(wk) + '</b></p>' : '') +
-    (sum.utang ? '<p class="rep-out">Utang pelanggan ' + App.rp(sum.utang) + ' belum masuk.</p>' : '') +
-    (sum.served ? '<p class="rep-why"><b>' + sum.served + ' pelanggan</b>' + (sum.happy !== undefined ? ' · puas ' + sum.happy : '') + (gone ? ' · <span class="bad">pergi ' + gone + '</span>' : '') +
+  var html = '<div class="rep-grid three">' + big('Masuk', cin, cin > 0 ? 'good' : '') + big('Keluar', cout, cout > 0 ? 'bad' : '') + big('Untung', sum.profit, App.moneyCls(sum.profit)) + '</div>' +
+    (sum.served ? '<p class="rep-why"><b>' + sum.served + ' pelanggan</b>' + (sum.happy !== undefined ? ' · ' + sum.happy + ' puas' : '') + (gone ? ' · <span class="bad">' + gone + ' pergi</span>' : '') +
       (ks.length ? '<small>Paling mengurangi: ' + App.WHY[ks[0]][0] + ' ' + sum.why[ks[0]] + '×. ' + App.WHY[ks[0]][1] + '</small>' : '') + '</p>' : '') +
-    (wr ? '<p class="rep-why"><b>Minggu ini</b> · ' + wr.served + ' pelanggan' + (wr.top.length ? ' · paling laris ' + DATA.dishById[wr.top[0].id].name.toLowerCase() : '') + (wr.tips.length ? '<small>' + DATA.WEEK_TIPS[wr.tips[0]] + '</small>' : '') + '</p>' : '') +
+    (wr ? '<p class="rep-why"><b>Minggu ini</b> · untung <b class="' + App.moneyCls(wr.profit) + '">' + App.rp(wr.profit) + '</b> · ' + wr.served + ' pelanggan' + (wr.tips.length ? '<small>' + DATA.WEEK_TIPS[wr.tips[0]] + '</small>' : '') + '</p>'
+      : s.history.length > 1 ? '<p class="rep-out">7 hari terakhir: <b class="' + App.moneyCls(wk) + '">' + App.rp(wk) + '</b></p>' : '') +
     (bsk.length ? '<div class="rep-info">' + bsk.map(function (r) { return '<div class="bsk">' + r[0] + '</div>'; }).join('') + '</div>' : '') +
-    '<details class="rep-more"><summary>Rincian</summary><table class="tbl">' +
-    row('Penjualan dan tip', sales) + (cin - sales > 0 ? row('Masuk lain (utang dibayar, titipan, dll.)', cin - sales) : '') + row('Masuk', cin, 'total') +
-    cats.map(function (c) { return row(c[1] + (c[0] === 'lain' && sum.lainTop ? ' <small class="dim">terbesar: ' + App.esc(sum.lainTop[0]) + '</small>' : ''), -out[c[0]]); }).join('') + (cout - known > 0 ? row('Keluar lain', -(cout - known)) : '') + row('Keluar', -cout, 'total') +
-    row('Untung', sum.profit, 'total') + '</table>' +
-    (sum.lines.some(function (r) { return r[1]; }) ? '<p class="dim small">' + sum.lines.filter(function (r) { return r[1]; }).map(function (r) { return r[0] + ' ' + App.rpk(r[1]); }).join(' · ') + '</p>' : '') +
-    (sum.cogs !== undefined && sum.revenue ? '<p class="dim small">Modal bahan yang terjual ±' + App.rp(sum.cogs) + ' dari penjualan ' + App.rp(sum.revenue) + '.</p>' : '') +
-    (sum.served ? '<p class="dim small">Sempurna ' + sum.perfect + ' · kepuasan ' + Engine.moodWord(sum.avgSat) + ' (' + sum.avgSat + ')' + (ks.length > 1 ? ' · ' + ks.slice(1, 3).map(function (k) { return App.WHY[k][0] + ' ' + sum.why[k] + '×'; }).join(', ') : '') + '</p>' : '') +
-    (sum.waste ? '<p class="dim small">Masakan tersisa senilai ' + App.rp(sum.waste) + ' (sudah terbayar saat belanja).</p>' : '') +
+    '<details class="rep-more"><summary>Rincian</summary>' +
+    (sum.items ? '<div class="mlist">' + App.moneyRows(sum.items) + '</div>' : '') + App.moneyNote(sum.utang, sum.waste, sum.loan) +
+    (ks.length > 1 ? '<p class="mnote">Yang juga bikin kecewa: ' + ks.slice(1, 3).map(function (k) { return App.WHY[k][0] + ' ' + sum.why[k] + '×'; }).join(', ') + '.</p>' : '') +
     (rest.length ? '<div class="rep-info">' + rest.map(function (r) { return '<div>' + r[0] + '</div>'; }).join('') + '</div>' : '') +
     (sum.notes && sum.notes.length ? sum.notes.map(function (n) { return '<div class="news">' + n + '</div>'; }).join('') : '') +
     (sum.reviews.length ? '<h4>Kata pelanggan</h4>' + sum.reviews.map(App.reviewHtml).join('') : '') +
-    (sunday ? App.weeklyHtml() : '') + '</details>';
+    (wr ? App.weeklyHtml(wr) : '') + '</details>';
   App.modal({ title: 'Laporan ' + App.dayDate(sum.day) + (sum.libur ? ' (libur)' : ''), html: html, wide: true, buttons: [{ label: fresh ? 'Lanjut ke sore' : 'Tutup' }] });
 };
 App.reviewHtml = function (r) { return '<div class="review"><b>' + '★★★★★'.slice(0, r.star) + '<span class="dim">' + '★★★★★'.slice(r.star) + '</span> — ' + App.esc(r.who) + '</b><p>“' + App.esc(r.text) + '”</p></div>'; };
 App.actions['hub.report'] = function () { var h = App.state.history; if (h.length) App.showReport(h[h.length - 1], false); };
-App.weeklyHtml = function () {
-  var r = Engine.weeklyReport(App.state.history);
-  var wi = 0; App.state.history.slice(-7).forEach(function (x) { wi += x.cashIn || 0; });
-  return '<h4>Minggu ini</h4><div class="rep-grid"><div><span>Masuk</span><b class="good">' + App.rp(wi) + '</b></div><div><span>Untung</span><b class="' + (r.profit < 0 ? 'bad' : 'good') + '">' + App.rp(r.profit) + '</b></div><div><span>Pelanggan</span><b>' + r.served + '</b></div><div><span>Sisa masakan</span><b class="warn">' + App.rp(r.waste) + '</b></div></div>' +
-    '<h4>Paling laris</h4><table class="tbl">' + (r.top.length ? r.top.map(function (x) { return '<tr><td>' + Art.dish(x.id) + DATA.dishById[x.id].name + '</td><td>' + x.n + ' porsi</td></tr>'; }).join('') : '<tr><td class="dim">Belum ada penjualan.</td></tr>') + '</table>' +
-    r.tips.map(function (k) { return '<div class="news">' + DATA.WEEK_TIPS[k] + '</div>'; }).join('');
+// Sunday, under Rincian: what the week's line above does not say (its profit and customers are already there)
+App.weeklyHtml = function (r) {
+  return '<h4>Paling laris minggu ini</h4><table class="tbl">' + (r.top.length ? r.top.map(function (x) { return '<tr><td>' + Art.dish(x.id) + DATA.dishById[x.id].name + '</td><td>' + x.n + ' porsi</td></tr>'; }).join('') : '<tr><td class="dim">Belum ada penjualan.</td></tr>') + '</table>' +
+    (r.waste ? '<p class="dim small">Sisa masakan seminggu ' + App.rp(r.waste) + '.</p>' : '') +
+    r.tips.slice(1).map(function (k) { return '<div class="news">' + DATA.WEEK_TIPS[k] + '</div>'; }).join('');
 };
 // every achievement pays a small reward (shown in the list), so the page is worth opening
 App.ACH_REWARD = { cash: 20000, xp: 25 };
@@ -6514,8 +6547,6 @@ App.actions['shop.buy'] = function (how) {
   s.stats.shops = s.stats.shops || {}; s.stats.shops[ch] = (s.stats.shops[ch] || 0) + 1;
   var known = !online && s.stats.shops[ch] === App.LANGGANAN; if (online) App.mx().jali = (App.mx().jali || 0) + 1;
   var jaliNow = online && App.mx().jali === 15;
-  // for the evening report; what is bought after closing is for tomorrow and counts there
-  var m = App.mx(), book = s.phase === 'sore' ? (m.shopNext = m.shopNext || {}) : (s.today.shop = s.today.shop || {}); book[ch] = (book[ch] || 0) + cost; if (ong) book.ongkir = (book.ongkir || 0) + ong;
   App.ui.cart = rest; App.ui.readyKeys = []; if (!Object.keys(rest).length) { App.ui.plan = {}; App.ui.planKeys = []; } App.sfx('coin');   // what this place did not have is still on the list
   if (!online) { App.ui.phone = null; App.ui.screen = 'hub'; }   // you walk home with the shopping
   if (known) App.orangKnown(ch);
@@ -6704,21 +6735,27 @@ App.phoneViews.dompet = function () {
   if (App.tab('kas') === 'stat') return tabs + App.phoneViews.statistik();
   if (App.tab('kas') === 'utang') return tabs + App.phoneViews.utang();
   if (App.tab('kas') === 'plan') return tabs + App.planHtml();
-  var html = '<div class="rep-grid"><div><span>Kas</span><b class="' + (s.cash < 0 ? 'bad' : 'good') + '">' + App.rp(s.cash) + '</b></div><div><span>Masuk hari ini</span><b class="good">' + App.rp(t.cashIn) + '</b></div><div><span>Keluar hari ini</span><b class="bad">' + App.rp(t.cashOut) + '</b></div><div><span>Untung hari ini</span><b class="' + (t.cashIn - t.cashOut < 0 ? 'bad' : 'good') + '">' + App.rp(t.cashIn - t.cashOut) + '</b></div></div>' + App.outLine(t.out, t.lainTop) +
-    (App.mx().next && (App.mx().next['in'] || App.mx().next.out) ? '<div class="news">Sejak tutup: ' + (App.mx().next['in'] ? 'masuk ' + App.rp(App.mx().next['in']) : '') + (App.mx().next['in'] && App.mx().next.out ? ' · ' : '') + (App.mx().next.out ? 'keluar ' + App.rp(App.mx().next.out) : '') + '. Dihitung besok.</div>' : '') +
-    (t.carry && (t.carry['in'] || t.carry.out) ? '<p class="rep-out">Termasuk semalam: ' + (t.carry['in'] ? 'masuk ' + App.rp(t.carry['in']) : '') + (t.carry['in'] && t.carry.out ? ' · ' : '') + (t.carry.out ? 'keluar ' + App.rp(t.carry.out) : '') + '.</p>' : '') + App.loanLine(t.loanMove);
-  // the koperasi loan can be paid down from the phone too (not only by walking to the koperasi)
-  if (s.loan > 0) { var la = Math.min(250000, s.loan); html += '<div class="news' + (s.loan >= 1500000 ? ' warn' : '') + '"><b>Pinjaman koperasi: ' + App.rp(s.loan) + '</b> dari batas ' + App.rp(App.loanCap()) + '. Bunga dibayar tiap Minggu.<div class="cart-b top"><button class="pill y" data-act="loan.pay" data-arg="' + la + '"' + (s.cash < la ? ' disabled' : '') + '>Cicil ' + App.rp(la) + '</button><button class="pill d" data-act="loan.pay" data-arg="' + s.loan + '"' + (s.cash < s.loan ? ' disabled' : '') + '>Lunasi</button></div></div>'; }
-  if (sd.amount > 0) html += '<div class="news warn"><b>Utang ke pemasok: ' + App.rp(sd.amount) + '</b><p>Jatuh tempo ' + App.dayDate(sd.dueDay) + ' (' + Math.max(0, sd.dueDay - s.day) + ' hari lagi) · telat = denda 10%</p><div class="cart-b"><button class="pill y" data-act="sup.pay" data-arg="100000"' + (s.cash < Math.min(100000, sd.amount) ? ' disabled' : '') + '>Cicil ' + App.rp(Math.min(100000, sd.amount)) + '</button><button class="pill y" data-act="sup.pay" data-arg="all"' + (s.cash < sd.amount ? ' disabled' : '') + '>Lunasi</button></div></div>';
-  else html += '<div class="news good">Tidak ada utang ke pemasok.</div>';
+  // fourteenth pass: a game wallet, not a cash book. Three boxes, today's money as rows, seven bars, then what is owed.
+  var m = App.mx(), hist = s.history.slice(-7), wk = App.weekSum(), today = t.cashIn - t.cashOut, nx = m.next && m.next.items;
+  var box = function (l, v, cls) { return '<div><span>' + l + '</span><b class="' + cls + '">' + App.rp(v) + '</b></div>'; };
+  var rows = App.moneyRows(t.items) + App.moneyRows(nx, 'besok');
+  var html = '<div class="rep-grid three">' + box('Kas', s.cash, s.cash < 0 ? 'bad' : '') + box('Hari ini', today, App.moneyCls(today)) + box('7 hari', wk, App.moneyCls(wk)) + '</div>' +
+    (rows ? '<div class="mlist">' + rows + '</div>' : '<p class="mnote">Belum ada uang masuk atau keluar hari ini.</p>') + App.moneyNote(t.utang, 0, t.loanMove);
+  if (hist.length) {
+    var top = Math.max.apply(null, hist.map(function (x) { return Math.abs(x.profit) || 1; })), pick = hist.map(function (x) { return x.day; }).indexOf(App.ui.dompetDay), ph;
+    if (pick < 0) pick = hist.length - 1; ph = hist[pick];
+    html += '<div class="sec">7 hari terakhir</div><div class="wbars">' + hist.map(function (x, i) {
+      return '<button data-act="dompet.day" data-arg="' + x.day + '" class="' + (i === pick ? 'on' : '') + '" aria-label="' + App.dateShort(x.day) + '"><i class="' + (x.profit < 0 ? 'neg' : '') + '" style="height:' + Math.max(4, Math.round(Math.abs(x.profit) / top * 64)) + 'px"></i><small>' + Engine.dowName(x.day).slice(0, 3) + '</small></button>';
+    }).join('') + '</div><p class="mnote">' + Engine.dowName(ph.day) + ', ' + App.dateShort(ph.day) + ': ' + (ph.profit < 0 ? 'rugi ' : 'untung ') + '<b class="' + App.moneyCls(ph.profit) + '">' + App.rp(Math.abs(ph.profit)) + '</b></p>';
+  }
+  // what is owed, with its button
+  if (s.loan > 0) { var la = Math.min(250000, s.loan); html += '<div class="news' + (s.loan >= 1500000 ? ' warn' : '') + '"><b>Pinjaman koperasi ' + App.rp(s.loan) + '</b> · batas ' + App.rp(App.loanCap()) + ', bunga tiap Minggu<div class="cart-b top"><button class="pill y" data-act="loan.pay" data-arg="' + la + '"' + (s.cash < la ? ' disabled' : '') + '>Cicil ' + App.rp(la) + '</button><button class="pill d" data-act="loan.pay" data-arg="' + s.loan + '"' + (s.cash < s.loan ? ' disabled' : '') + '>Lunasi</button></div></div>'; }
+  if (sd.amount > 0) html += '<div class="news warn"><b>Utang pemasok ' + App.rp(sd.amount) + '</b><p>' + (sd.dueDay > s.day ? 'Bayar sebelum ' + App.dayDate(sd.dueDay) + ' (' + (sd.dueDay - s.day) + ' hari lagi)' : 'Jatuh tempo hari ini') + ', telat kena denda 10%</p><div class="cart-b"><button class="pill y" data-act="sup.pay" data-arg="100000"' + (s.cash < Math.min(100000, sd.amount) ? ' disabled' : '') + '>Cicil ' + App.rp(Math.min(100000, sd.amount)) + '</button><button class="pill y" data-act="sup.pay" data-arg="all"' + (s.cash < sd.amount ? ' disabled' : '') + '>Lunasi</button></div></div>';
   var wages = 0; Object.keys(s.staff).forEach(function (k) { wages += App.staffWage(k); });
-  html += App.billsHtml() + (App.jarOwed() ? '<div class="news">Setoran titipan ' + App.rp(App.jarOwed()) + ': dibayar saat pemilik toples datang.</div>' : '') + (wages ? '<div class="news">Gaji harian ' + App.rp(wages) + ', dibayar tiap tutup.</div>' : '');
-  var hist = s.history.slice(-7), wk = 0, mo = 0; s.history.slice(-7).forEach(function (x) { wk += x.profit; }); s.history.slice(-30).forEach(function (x) { mo += x.profit; });
-  html += '<div class="sec">7 hari terakhir</div>' + (hist.length ? '<table class="tbl week"><tr><td class="dim">Tanggal</td><td class="dim">Masuk</td><td class="dim">Keluar</td><td class="dim">Untung</td></tr>' + hist.map(function (x) { return '<tr><td>' + App.dateShort(x.day) + '</td><td>' + App.rpk(x.cashIn || 0) + '</td><td>' + App.rpk(x.cashOut || 0) + '</td><td class="' + (x.profit < 0 ? 'bad' : 'good') + '">' + App.rpk(x.profit) + '</td></tr>'; }).join('') + '</table>' +
-    '<div class="news">Untung 7 hari <b class="' + (wk < 0 ? 'bad' : 'good') + '">' + App.rp(wk) + '</b> · 30 hari <b class="' + (mo < 0 ? 'bad' : 'good') + '">' + App.rp(mo) + '</b></div>' : '<div class="news dim">Belum ada hari yang selesai.</div>');
-  html += '<div class="sec">Buku kas</div><table class="tbl">' + (s.ledger.length ? s.ledger.slice(-18).reverse().map(function (l) { return '<tr><td class="dim">' + App.dateShort(l.d) + '</td><td>' + App.esc(l.l) + '</td><td class="' + (l.a < 0 ? 'bad' : 'good') + '">' + App.rp(l.a) + '</td></tr>'; }).join('') : '<tr><td class="dim" style="text-align:left">Belum ada transaksi.</td></tr>') + '</table>';
+  html += App.billsHtml() + (App.jarOwed() ? '<div class="news">Setoran titipan ' + App.rp(App.jarOwed()) + ', dibayar saat pemiliknya datang.</div>' : '') + (wages ? '<div class="news">Gaji ' + App.rp(wages) + ' sehari, dibayar saat tutup.</div>' : '');
   return tabs + html;
 };
+App.actions['dompet.day'] = function (day) { App.ui.dompetDay = +day; App.render(); };   // a tapped bar says its day
 App.actions['sup.pay'] = function (arg) {
   var s = App.state, sd = s.supplierDebt, amt = arg === 'all' ? sd.amount : Math.min(+arg, sd.amount);
   if (amt <= 0 || !App.spend(amt, 'Bayar utang pemasok')) return;
@@ -7570,7 +7607,7 @@ App.mitraPayout = function (lines) {
   var s = App.state, t = s.today; if (!t.appSales) return;
   var fee = Math.round(t.appSales * 0.2), net = t.appSales - fee;
   // the sales are already in today's omzet; the till receives the balance minus the app's cut
-  App.earn(net, 'Pencairan saldo MakanYuk'); lines.push(['Komisi MakanYuk 20% (' + t.appOrders + ' pesanan, omzet ' + App.rp(t.appSales) + ', saldo cair ' + App.rp(net) + ')', -fee, 'info']);
+  App.earn(net, 'Pencairan saldo MakanYuk'); lines.push(['MakanYuk: ' + t.appOrders + ' pesanan, dipotong 20% (' + App.rpk(fee) + ').', -fee, 'info']);
   s.stats.appOrders = (s.stats.appOrders || 0) + t.appOrders;
 };
 
@@ -10599,20 +10636,12 @@ App.on('morning', function (news) {
   var s = App.state, sale = App.sale();
   if (App.celHas('sekolah') && Engine.dow(s.day) === 0) Engine.applyRep(s.rep, { warga: 1 });
   if (sale && sale.off) news.push('<b>' + sale.name + '</b>: Pesan antar −10%, Instan gratis ongkir.');
-  // what was bought last night was bought for today
-  var m = App.mx(); if (m.shopNext) { s.today.shop = m.shopNext; m.shopNext = null; }
+  var m = App.mx();
   if (m.next) {                                             // last evening's money is today's (added to what the morning already spent: Deni shops before this runs)
-    var t = s.today, nx = m.next; t.cashIn += nx['in'] || 0; t.cashOut += nx.out || 0; t.out = t.out || {};
-    Object.keys(nx.cat || {}).forEach(function (k) { t.out[k] = (t.out[k] || 0) + nx.cat[k]; });
-    if (nx.top && (!t.lainTop || nx.top[1] > t.lainTop[1])) t.lainTop = nx.top;
-    t.carry = { 'in': nx['in'] || 0, out: nx.out || 0 }; if (nx.loan) t.loanMove = (t.loanMove || 0) + nx.loan; m.next = null;
+    var t = s.today, nx = m.next; t.cashIn += nx['in'] || 0; t.cashOut += nx.out || 0;
+    t.items = t.items || {}; Object.keys(nx.items || {}).forEach(function (k) { t.items[k + '|s'] = Object.assign({}, nx.items[k], { s: 1 }); });
+    if (nx.loan) t.loanMove = (t.loanMove || 0) + nx.loan; m.next = null;
   }
-});
-// the day's shopping in one line of the evening report
-App.on('close', function (lines) {
-  var b = App.state.today.shop; if (!b) return;
-  var bits = [['pasar', 'pasar'], ['super', 'supermarket'], ['online', 'antar']].filter(function (k) { return b[k[0]]; }).map(function (k) { return k[1] + ' ' + App.rp(b[k[0]]); });
-  if (bits.length) lines.push(['Belanja: ' + bits.join(' · ') + (b.ongkir ? ' (ongkir ' + App.rp(b.ongkir) + ')' : ''), 0, 'info']);
 });
 // Panduan can start the walk-through on a save that skipped it
 App.kenalOpen = function () { var k = App.kenalState(); return App.KENAL.some(function (x) { return !k[x.id]; }); };
@@ -10952,7 +10981,13 @@ App.billsList = function () {
 };
 App.RENT_INTRO = 250000; App.RENT_INTRO_DAYS = 28;
 // what the warteg itself made in the last seven closed days: sales − ingredients sold − wages − bills (no upgrades, no windfalls, no stocking up)
-App.opProfit7 = function () { var t = 0; App.state.history.slice(-7).forEach(function (d) { var o = d.out || {}; t += (d.revenue || 0) - (d.cogs || 0) - (o.gaji || 0) - (o.tagihan || 0); }); return t; };
+App.opProfit7 = function () {
+  var t = 0; App.state.history.slice(-7).forEach(function (d) {
+    var cost = 0, o = d.out || {};                              // d.out: days closed before the fourteenth pass
+    if (d.items) Object.keys(d.items).forEach(function (k) { var x = d.items[k]; if (x.c === 'gaji' || x.c === 'tagihan') cost -= x.a; }); else cost = (o.gaji || 0) + (o.tagihan || 0);
+    t += (d.revenue || 0) - (d.cogs || 0) - cost;
+  }); return t;
+};
 App.billsTotal = function () { var t = 0; App.billsList().forEach(function (b) { t += b.amt; }); return t; };
 App.billsSunday = function () { var s = App.state; return s.day + (6 - Engine.dow(s.day)); };          // the day this week's bills are due
 App.billsPaid = function () { return App.mx().billPaid === App.billsSunday(); };
