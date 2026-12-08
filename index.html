@@ -1318,7 +1318,7 @@ button.news.moved{display:block;width:100%;text-align:left;color:#ffe9a3;border:
 .mapv.jkt .maplayer .dirt{background:#d2d0c8;box-shadow:inset 0 0 0 2px rgba(0,0,0,.08)}
 .mapv .place b{white-space:nowrap;max-width:none}
 @media (max-aspect-ratio:4/5) and (min-width:600px){.mapv .place{--pw:clamp(96px,17vw,150px)} .mapv .place b{font-size:12px}}
-.fs-l .cookl .row>div>b{white-space:normal;overflow:visible}   /* large text: a name on two lines reads better than a cut one */
+.cookl .row>div>b{white-space:normal;overflow:visible;line-height:1.15}   /* a name on two lines reads better than a cut one ("Nasi goreng warteg") */
 .tracker>.cap:first-of-type{min-height:30px;padding-right:44px;display:flex;align-items:center}   /* the − button sits beside the bab name, not on the first goal */
 @media (max-width:370px){.row>div>b{font-size:14.5px;letter-spacing:0}}   /* 360px phones: a row name stays on one line beside its price */
 .tbl.price td small .mtag.up{color:var(--green)}
@@ -2136,7 +2136,7 @@ if (typeof App !== "undefined") App.__f = "data.js";
     { id: 'rizky', name: 'Rizky', job: 'Pelayan', lvl: 3, wage: 50000, desc: 'Ikut ngelayanin. Kadang salah pas ramai.', av: av('#b98058', '#111', 'short', '#e8c33a') },
     { id: 'wati', name: 'Bu Wati', job: 'Juru masak', lvl: 4, wage: 60000, desc: 'Memasak saat buka; kamu tetap melayani.', av: av('#c48d62', '#3a2a22', 'bun', '#2f7d6b', { old: 1 }) },
     { id: 'salsa', name: 'Salsa', job: 'Kasir', lvl: 5, wage: 50000, desc: 'Nggak ada yang nawar. Utang cepat balik.', av: av('#d8a67c', '#b24a6a', 'hijab', '#f7d6e0') },
-    { id: 'deni', name: 'Deni', job: 'Kurir', lvl: 6, wage: 45000, desc: 'Pesanan bungkus tambahan. Pesan antar tanpa ongkir.', av: av('#a9714a', '#111', 'helmet', '#3b3b3b', { outfit: 'jacket' }) }
+    { id: 'deni', name: 'Deni', job: 'Kurir', lvl: 6, wage: 45000, desc: 'Antar pesanan WA tetangga (bukan MakanYuk). Ongkir belanja gratis.', av: av('#a9714a', '#111', 'helmet', '#3b3b3b', { outfit: 'jacket' }) }
   ];
   D.staffById = {}; D.STAFF.forEach(function (s) { D.staffById[s.id] = s; });
 
@@ -4296,7 +4296,9 @@ App.renderTutorial = function () {
   var st = DATA.TUTORIAL[s.tut];
   box.className = ''; document.body.classList.add('tut');
   box.innerHTML = '<span class="tut-n">' + (s.tut + 1) + '/' + DATA.TUTORIAL.length + '</span><span class="tut-t">' + st.text + '</span><button class="tut-x" data-act="tut.skip" title="Lewati tutorial">Lewati</button>';
-  if (st.target && !App.ui.phone) { var t = document.querySelector(st.target); if (t) t.classList.add('tut-glow'); }
+  if (st.target && !App.ui.phone) { var t = document.querySelector(st.target); if (t) { t.classList.add('tut-glow');
+    // once per step: a target under the bar (a long list, the dish further down) is brought into view
+    if (App.ui.tutSeen !== s.tut) { App.ui.tutSeen = s.tut; var b = box.getBoundingClientRect(), r = t.getBoundingClientRect(); if (r.bottom > b.top && r.top < b.bottom && t.scrollIntoView) t.scrollIntoView({ block: 'center' }); } } }
 };
 App.actions['tut.skip'] = function () { App.state.tut = -1; App.save(); App.render(); };
 
@@ -4789,9 +4791,10 @@ App.viewHub = function () {
   var badge = App.phoneBadge();
   var left = App.gb('phone.open', 'home', 'phone', 'HP', { badge: badge || 0 }), right;
   if (pagi) {
-    left += App.gb('go', 'map', 'map', 'Keliling');          // the map is there all day (owner: "why can't I see the map"); Balai and Warkop say they are for the evening
-    if (App.isSahurTime() && !s.today.opened) left += App.gb('hub.skipsahur', null, 'bed', 'Tidur lagi');   // day off: HP → Kalender
-    if (App.lapakCan()) left += App.gb('hub.lapak', null, 'box', 'Lapak');
+    var sahur = App.isSahurTime() && !s.today.opened, lapak = App.lapakCan();
+    if (!sahur && !lapak) left += App.gb('go', 'map', 'map', 'Keliling');   // the map all day (owner: "why can't I see the map"); a sahur or lapak morning keeps the dock to three
+    if (sahur) left += App.gb('hub.skipsahur', null, 'bed', 'Tidur lagi');   // day off: HP → Kalender
+    if (lapak) left += App.gb('hub.lapak', null, 'box', 'Lapak');
     // the morning in order: market, kitchen, open
     right = (t.opened ? '' : App.gb('shop.go', null, 'basket', App.shopLabel())) + App.gb('go', 'kitchen', 'wok', 'Dapur') + App.gb('svc.open', null, 'door', App.isSahurTime() ? 'Buka sahur' : 'Buka warteg', { go: 1 });
   } else {
@@ -5980,9 +5983,11 @@ App.serve = function (c, plateIn, sambalIn, by, ex) {
     var policy = by && (s.policy.utang || 'tanya') === 'tanya' ? 'izin' : s.policy.utang || 'tanya', memo = s.debtMemo || (s.debtMemo = {}), mine = memo[c.name];
     var remember = function (a) { if (memo[c.name] && memo[c.name].a === a) memo[c.name].n++; else memo[c.name] = { a: a, n: 1 }; };
     var allow = function (auto) { App.addDebt(c.name, c.npc, total, rel); s.stats.utangAllowed++; Engine.applyRep(s.rep, { warga: 0.25 }); done({ cash: 0, utang: total, rel: 4, msg: auto === true ? 'dicatat kayak biasa' : 'dicatat' }); };
-    var refuse = function () {
-      if (Engine.chance(s, forgot ? 0.25 : 0.55)) done({ cash: total, utang: 0, rel: -2, sat: -8, msg: '"Ya udah, ini ada."' });
-      else { Engine.applyRep(s.rep, { warga: -0.6 }); done({ cash: 0, utang: 0, rel: -5, sat: -25, lost: true, msg: 'pergi tanpa bayar' }); }
+    // Salsa at the till says no the way a cashier does: more of them find the money, and nobody leaves angry
+    // (owner: "did the kasir really help, when Pengaturan already answers these questions?")
+    var kas = App.salsaKasir(), refuse = function () {
+      if (Engine.chance(s, (forgot ? 0.25 : 0.55) + (kas ? 0.3 : 0))) done({ cash: total, utang: 0, rel: kas ? -1 : -2, sat: kas ? -3 : -8, msg: kas ? 'Salsa: "Bisa QRIS juga, Kak." Dibayar.' : '"Ya udah, ini ada."' });
+      else { Engine.applyRep(s.rep, { warga: kas ? -0.2 : -0.6 }); done({ cash: 0, utang: 0, rel: kas ? -2 : -5, sat: kas ? -10 : -25, lost: true, msg: 'pergi tanpa bayar' }); }
     };
     if (policy === 'izin') { if (rel >= 0.6 && owes < 60000) allow(true); else refuse(); return; }
     if (policy === 'tolak') { refuse(); return; }
@@ -6369,7 +6374,7 @@ App.viewService = function () {
   } else bon = '<div class="bon empty">' + last + '<p>' + (v.queue.length ? 'Ketuk pelanggan.' : 'Menunggu pelanggan…') + (App.up('papan') && v.queue.length ? '<br><small>Papan pesanan: lalu ketuk <b>Ambil semua</b>.</small>' : '') + '</p></div>';
   var tiles = '', jars = App.titipTiles();   // neighbours' jars stand with the camilan, next to the kerupuk
   DATA.CATS.forEach(function (c) {
-    var list = s.recipes.map(function (id) { return DATA.dishById[id]; }).filter(function (d) { return d.cat === c[0] && (!d.batch || s.dishes[d.id]); });
+    var list = s.recipes.map(function (id) { return DATA.dishById[id]; }).filter(function (d) { return d.cat === c[0] && (!d.batch || s.dishes[d.id]); }).sort(App.dishSort);   // A–Z, like every list
     var extra = c[0] === 'camilan' ? jars : '';
     if (!list.length && !extra) return;
     if (c[0] === 'sambal') return;   // sambal has its own box at the end
@@ -6924,7 +6929,7 @@ App.actions['staff.policy'] = function (p) { App.state.policy.utang = p; App.sav
 /* ---------- Buku utang ---------- */
 App.phoneViews.utang = function () {
   var s = App.state;
-  var rule = '<div class="sec">Kalau ada yang minta utang</div><div class="seg">' + [['tanya', 'Tanya saya'], ['izin', 'Langganan boleh'], ['tolak', 'Tolak halus']].map(function (p) { return '<button class="seg-b' + ((s.policy.utang || 'tanya') === p[0] ? ' on' : '') + '" data-act="staff.policy" data-arg="' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div>';
+  var rule = '<div class="sec">Kalau ada yang minta utang</div><div class="seg">' + [['tanya', 'Tanya saya'], ['izin', 'Langganan boleh'], ['tolak', 'Tolak halus']].map(function (p) { return '<button class="seg-b' + ((s.policy.utang || 'tanya') === p[0] ? ' on' : '') + '" data-act="staff.policy" data-arg="' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div>' + (App.salsaKasir() ? '<p class="dim small">Salsa di kasir: yang ditolak lebih sering tetap bayar.</p>' : '');
   rule += App.bonHtml();
   if (!s.debts.length) return '<div class="empty">' + Art.obj('report') + '<p>Buku utang kosong. Lunas semua!</p></div>' + rule;
   return rule + '<div class="book">' + s.debts.map(function (d) {
@@ -7306,7 +7311,7 @@ App.dayNote = function (html) { var t = App.state.today; (t.notes = t.notes || [
 App.DENOMS = [500, 1000, 2000, 5000, 10000, 20000];
 App.changeEligible = function (c, res, by) {
   var s = App.state, v = App.svc;
-  return !by && res.cash > 0 && c.pay !== 'qris' && !c.order.paket && ['kantor', 'keluarga', 'kuli', 'mahasiswa'].indexOf(c.type) >= 0 &&
+  return !by && !App.salsaKasir() && res.cash > 0 && c.pay !== 'qris' && !c.order.paket && ['kantor', 'keluarga', 'kuli', 'mahasiswa'].indexOf(c.type) >= 0 &&
     !v.changeAsk && s.policy.change !== 'tolak' && s.level >= 2 && !v.rush && v.queue.length < 4 && Engine.chance(s, (s.stats.changeN || 0) >= 5 ? 0.05 : 0.1) && App.svcCalm(true);   // once a day at most; rarer once you know the game
 };
 // money that looks like money: banknotes with a border, wave print, a round watermark and the value; coins with a rim
@@ -10007,7 +10012,7 @@ if (typeof App !== "undefined") App.__f = "app_staff.js";
 /* ---------- duties: one choice for the two jobs that can be done two ways ---------- */
 App.DUTY = {
   rizky: [['layani', 'Melayani', 'bantu saat ramai'], ['bersih', 'Bersih-bersih', 'warteg tetap bersih']],
-  deni: [['antar', 'Antar pesanan', 'bungkus tambahan'], ['belanja', 'Belanja pagi', 'stok ada saat kamu bangun']]
+  deni: [['antar', 'Antar pesanan', 'pesanan WA tetangga'], ['belanja', 'Belanja pagi', 'stok ada saat kamu bangun']]
 };
 App.duty = function (id) { var m = App.state && App.state.more, D = App.DUTY[id]; return D ? (m && m.duty && m.duty[id]) || D[0][0] : ''; };
 App.dutyOn = function (id, k) { return App.hasStaff(id) && App.duty(id) === k; };
@@ -10083,8 +10088,8 @@ App.crewDay = function () {
 };
 
 /* ---------- Bu Wati and Salsa have a choice too ---------- */
-App.DUTY.wati = [['buka', 'Saat buka', 'kamu melayani'], ['pagi', 'Pagi', 'siap sebelum buka']];
-App.DUTY.salsa = [['kasir', 'Kasir', 'nggak ada yang nawar'], ['tagih', 'Menagih', 'utang cepat kembali']];
+App.DUTY.wati = [['buka', 'Saat buka', 'masak kalau diminta'], ['pagi', 'Pagi', 'masak sebelum buka']];   // three different jobs, said plainly
+App.DUTY.salsa = [['kasir', 'Kasir', 'urus bayar, tawar, bon'], ['tagih', 'Menagih', 'utang cepat kembali']];
 App.watiCooks = function () { return App.hasStaff('wati') && (App.duty('wati') !== 'pagi' || !!App.state.today.rest); };   // on a crew day she cooks all day whatever her duty
 App.salsaKasir = function () { return App.hasStaff('salsa') && App.duty('salsa') !== 'tagih'; };
 // Bu Wati on morning duty: yesterday's menu is on the counter when you arrive (with what the store room holds)
@@ -12078,7 +12083,7 @@ App.watiPick = function () {
   });
   return best;
 };
-App.DUTY.wati.push(['isi', 'Isi ulang', 'secukupnya sampai tutup']);
+App.DUTY.wati.push(['isi', 'Isi ulang', 'masak secukupnya']);
 App.on('tick', function () {
   var s = App.state, v = App.svc, t = s.today;
   if (!v || v.cook || v.sahur || !App.dutyOn('wati', 'isi') || s.clock % 5 || s.clock > t.closeAt - 45) return;   // one pan at a time, nothing in the last 45 minutes
@@ -12770,7 +12775,7 @@ if (typeof App !== "undefined") App.__f = "data_cerita2.js";
     salsa: { name: 'Mbak Rara', job: 'Kasir', lvl: 9, wage: 185000, desc: 'Rapi, nggak bisa ditawar.', av: av('#d6a47a', '#3a2418', 'hijab', '#c9a3d6') },
     // not hired: the man Pak Darto finds to keep the ruko when nobody on the crew can (Bab 5, "Pak Darto bantu cari orang")
     orang: { name: 'Mas Yanto', job: 'Wakil', desc: 'Kenalan Pak Darto, dulu pegang kantin kantor.', av: av('#b9845a', '#1a1a1a', 'short', '#5a6f8a') },
-    deni: { name: 'Oji', job: 'Kurir', lvl: 9, wage: 170000, desc: 'Antar pesanan, belanja ke pasar.', av: av('#a36d45', '#111', 'helmet', '#1f8a4c', { outfit: 'jacket' }) }
+    deni: { name: 'Oji', job: 'Kurir', lvl: 9, wage: 170000, desc: 'Antar pesanan WA (bukan MakanYuk), belanja ke pasar.', av: av('#a36d45', '#111', 'helmet', '#1f8a4c', { outfit: 'jacket' }) }
   };
   C.LAMAR = {
     wati: '"Assalamualaikum. Saya Imas, yang ngekos di tempat Bu Yati. Dulu saya masak di rumah makan Padang, tutup bulan lalu. Kalau butuh tukang masak, saya siap."',
@@ -13525,7 +13530,7 @@ if (typeof App !== "undefined") App.__f = "app_cerita2.js";
       (c1 ? '<p>Pakai simpanan Cerita 1 (<b>' + App.esc(c1.player.name) + '</b>, hari ke-' + c1.day + ')? Resep dan tabungan ikut (paling banyak ' + App.rpk(C.CASH_CAP) + '); karyawan dan alat tetap di Jogja.</p>'
         : '<p>Bekal standar: resep lengkap dan tabungan ' + App.rpk(C.CASH_MIN) + '.' + (raw ? ' Cerita 1 di slot ini belum tamat.' : '') + '</p>') +
       (App.c2Has() ? '<p class="warn">Simpanan Cerita 2 yang lama akan diganti.</p>' : '') + (c1 ? '<p class="dim small">Simpanan Cerita 1 tidak berubah.</p>' : '');
-    App.modal({ title: 'Cerita 2: Merantau', html: html, buttons: (c1 ? [{ label: 'Pakai simpanan Cerita 1', fn: function () { App.c1Choose(c1, go); } }, { label: 'Bekal standar', cls: 'd', fn: function () { go(null); } }] : [{ label: 'Mulai', fn: function () { go(null); } }]).concat([{ label: 'Batal', cls: 'd' }]) });
+    App.modal({ title: 'Cerita 2: Merantau', stack: true, html: html, buttons: (c1 ? [{ label: 'Pakai simpanan Cerita 1', fn: function () { App.c1Choose(c1, go); } }, { label: 'Bekal standar', cls: 'd', fn: function () { go(null); } }] : [{ label: 'Mulai', fn: function () { go(null); } }]).concat([{ label: 'Batal', cls: 'd' }]) });
   };
 
   /* ---------- 5. building the Jakarta save ---------- */
