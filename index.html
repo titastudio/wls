@@ -4991,6 +4991,8 @@ App.closeDay = function () {
   if (App.packsBack) App.packsBack();                       // nasi bungkus nobody took go back on the trays (app_crew.js)
   if (App.berkahClose) App.berkahClose();                   // Jumat berkah not given at the counter: from the leftovers, or bought
   for (var cg = 0; cg < 6 && s.catering && !t.cateringDone; cg++) {   // closed before an order went out: each client finds the door shut, and says so
+    // …unless it is ready: you are still at the warteg, so they take it (owner: Friday 11.30 order ready, warteg closed at 11.30, client disappointed)
+    if (Engine.cateringReady(s.catering, s.dishes)) { App.cateringResolve(false); continue; }
     var cw = App.cateringWho(s.catering); Engine.applyRep(s.rep, { layanan: -6, populer: -3 }); App.mx().orderFail = (App.mx().orderFail || 0) + 1; t.cateringDone = true; s.catering = null; App.cateringAdvance();
     App.modal({ title: 'Katering gagal', stack: true, vn: { av: cw.av, name: cw.name, mood: 2, text: App.esc(App.t('"Lho, Bang, udah tutup? Pesanan saya gimana?"')), res: ['Layanan −6', 'Populer −3'] }, buttons: [{ label: 'Maaf, Pak' }] });
   }
@@ -5578,7 +5580,7 @@ App.actions['svc.open'] = function () {
   if (App.isFriday() && !s.today.halfDay && !s.today.askedHalf && !App.isSahurTime() && (s.policy.jumat || 'tanya') !== 'tanya') { s.today.askedHalf = true; if (s.policy.jumat === 'setengah') App.halfDay(); }   // a standing answer
   if (App.isFriday() && !s.today.halfDay && !s.today.askedHalf && !App.isSahurTime()) {
     s.today.askedHalf = true;
-    App.modal({ title: 'Hari Jumat', html: '<p>' + (App.isMale() ? 'Azan 11.40: kamu ke masjid, buka lagi 12.45.' : 'Siang sepi saat Jumatan (11.40–12.45).') + ' Mau buka setengah hari? Sorenya bisa kerja sampingan' + (Object.keys(s.staff).length ? ', gaji karyawan setengah' : '') + '.</p>', buttons: [
+    App.modal({ title: 'Hari Jumat', html: '<p>' + (App.isMale() ? 'Azan 11.40: kamu ke masjid, buka lagi 12.45.' : 'Siang sepi saat Jumatan (11.40–12.45).') + ' Mau buka setengah hari? Sorenya bisa kerja sampingan' + (Object.keys(s.staff).length ? ', gaji karyawan setengah' : '') + '.</p>' + App.halfDayWarn(), buttons: [
       { label: 'Buka penuh', fn: function () { App.ruleHint('jumat', 'penuh'); App.actions['svc.open'](); } },
       { label: 'Setengah hari (sampai 11.30)', cls: 'd', fn: function () { App.halfDay(); App.ruleHint('jumat', 'setengah'); App.actions['svc.open'](); } }] });
     return;
@@ -7890,7 +7892,12 @@ App.fridayEarly = function () { var s = App.state, t = s.today; if (App.isFriday
 App.freeAfternoon = function () { var t = App.state.today; return !!(t.halfDay || t.halfEarly); };
 App.halfDay = function () {
   var s = App.state, t = s.today; t.halfDay = true; t.closeAt = 11 * 60 + 30;
-  App.toast('Hari ini buka sampai 11.30. Sore bebas buat kerja sampingan.', 'info'); App.save(); App.render();
+  App.toast('Hari ini buka sampai 11.30. Sore bebas buat kerja sampingan.' + (App.halfDayLate().length ? ' Katering harus siap sebelum tutup.' : ''), 'info'); App.save(); App.render();
+};
+// today's orders picked up at or after 11.30: on a half day they must be ready before closing (they are taken then)
+App.halfDayLate = function () { return App.ordersToday().filter(function (c) { return c.deadline >= 11 * 60 + 30; }); };
+App.halfDayWarn = function () {
+  var l = App.halfDayLate(); return l.length ? '<p class="warn">Katering ' + l.map(function (c) { return App.esc(c.client) + ' ' + Engine.clock(c.deadline); }).join(', ') + ': kalau setengah hari, harus siap sebelum tutup 11.30.</p>' : '';
 };
 // at 11.40 on a Friday, a man in the warteg goes to the mosque; customers go too and come back after
 App.jumatanTick = function () {
