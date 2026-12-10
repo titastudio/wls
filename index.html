@@ -65,7 +65,7 @@ svg.art{display:block;width:100%;height:auto;overflow:visible} img.art{display:b
 .h-time span,.h-cap{font:600 calc(var(--u)*.74)/1.2 var(--lab);letter-spacing:.09em;text-transform:uppercase;color:#d9d6ca;text-shadow:0 1px 0 #000}
 .h-rep .stars{font-size:calc(var(--u)*1.5);line-height:1;letter-spacing:.06em;color:#4b4c50;text-shadow:0 2px 0 rgba(0,0,0,.5)}
 .h-rep .stars i{font-style:normal} .h-rep .stars .on{color:var(--y)} .h-rep .stars .half{background:linear-gradient(90deg,var(--y) 50%,#4b4c50 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.h-en{min-width:calc(var(--u)*9)} .h-en b{color:#fff}
+.h-en{min-width:calc(var(--u)*9);cursor:pointer} .h-en b{color:#fff}
 .meter{height:calc(var(--u)*.62);background:rgba(0,0,0,.6);border-radius:3px;overflow:hidden;margin-top:4px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .meter>*{display:block;height:100%;background:linear-gradient(#a6ef78,#57b82f);transition:width .3s}
 .meter .low{background:linear-gradient(#ff8a7e,#d5352b)} .meter .mid,.meter .tired{background:linear-gradient(#ffd94a,#e0a800)} .meter .xp{background:linear-gradient(#ffe06a,#f0a514)} .meter .rel{background:linear-gradient(#ff97aa,#e2456b)}
@@ -2114,6 +2114,7 @@ if (typeof App !== "undefined") App.__f = "data.js";
     { id: 'qris', cat: 'Usaha', name: 'QRIS', levels: [{ cost: 250000, lvl: 2, label: 'Pasang QRIS', desc: 'Bayar non-tunai. Tanpa ini, yang memintanya kecewa (kepuasan −4).' }] },
     { id: 'papan', cat: 'Usaha', name: 'Papan pesanan', levels: [{ cost: 500000, lvl: 3, label: 'Papan pesanan', desc: '"Ambil semua": piring terisi sekali ketuk.' }] },
     { id: 'spanduk', cat: 'Usaha', name: 'Spanduk', levels: [{ cost: 650000, lvl: 2, label: 'Spanduk baru', desc: '+6% pelanggan.' }] },
+    { id: 'kasur', cat: 'Usaha', name: 'Kasur', levels: [{ cost: 1200000, lvl: 7, label: 'Kasur busa', desc: 'Tidur lebih nyenyak: tiap pagi energi +10.' }] },
     { id: 'motor', cat: 'Usaha', name: 'Motor', levels: [{ cost: 1500000, lvl: 4, label: 'Motor + keranjang', desc: 'Ke pasar 10 menit (dari 15), energi −3 (dari −5).' }] },
     { id: 'wifi', cat: 'Usaha', name: 'WiFi', levels: [{ cost: 850000, lvl: 6, label: 'Pasang WiFi', desc: '+4% pelanggan. Biaya Rp40.000/minggu.' }] },
     { id: 'renov', cat: 'Renovasi', name: 'Renovasi', levels: [{ cost: 7000000, lvl: 6, label: 'Cat & lantai keramik', desc: 'Warteg Nyaman: +8% pelanggan, kepuasan +2. Sewa jadi Rp500.000/minggu.' }, { cost: 15000000, lvl: 10, label: 'Renovasi modern', desc: 'Warteg Modern: +8% pelanggan lagi, kepuasan +2. Sewa jadi Rp750.000/minggu.' }] }
@@ -2789,7 +2790,8 @@ if (typeof App !== "undefined") App.__f = "data_story.js";
       { id: 'api', name: 'Api pas', desc: 'Mutu semua masakan +4.' },
       { id: 'porsi', name: 'Takaran bijak', desc: 'Bahan masakan 10% lebih hemat.' },
       { id: 'cepat', name: 'Tangan cekatan', desc: 'Masak 2 menit lebih cepat.' },
-      { id: 'awet', name: 'Simpan rapi', desc: 'Bahan segar tahan 1 hari lebih lama.' }] },
+      { id: 'awet', name: 'Simpan rapi', desc: 'Bahan segar tahan 1 hari lebih lama.' },
+      { id: 'kuat', name: 'Badan kuat', desc: 'Energi untuk masak dan melayani −15%.' }] },
     { branch: 'Layanan', list: [
       { id: 'senyum', name: 'Senyum warteg', desc: 'Pelanggan 10% lebih sabar.' },
       { id: 'ingat', name: 'Ingatan tajam', desc: '"Yang biasa": membuka catatan tidak menghapus bonus, dan bonusnya +2.' },
@@ -3428,6 +3430,7 @@ var Art = {};
   };
   Art.objRaw = function (name) { return OBJ[name] || ''; };   // the bare drawing (100×100), to place inside a scene
   Art.objHas = function (name) { return !!OBJ[name]; };
+  OBJ.kasur = OBJ.bed;
   Art.obj = function (name, cls) { return svg('0 0 100 100', OBJ[name] || OBJ.box, cls || 'art obj'); };
   Art.has = function (name) { return !!OBJ[name]; };
 
@@ -3844,7 +3847,19 @@ App.addXp = function (n) {
 App.useEnergy = function (n) {
   if (App.doaActive && App.doaActive('sehat')) n *= 0.8;
   var s = App.state, before = s.energy; s.energy = Math.max(0, Math.round((s.energy - n) * 100) / 100);
-  if (before >= 20 && s.energy < 20) App.toast('Kamu kelelahan! Mutu masakan turun ' + Engine.tiredPenalty(s.energy) + ' poin. Pertimbangkan libur besok.', 'bad');
+  if (before >= 20 && s.energy < 20) App.toast('Kamu kelelahan! Mutu masakan turun ' + Engine.tiredPenalty(s.energy) + ' poin. Ketuk Energi untuk ngopi, atau libur besok.', 'bad');
+};
+// tap the energy meter: where it goes, and once a day a cup of your own coffee (+8) from a kopi sachet in stock
+App.NGOPI = 8;
+App.actions['hud.energy'] = function () {
+  var s = App.state; if (!s || App.ui.screen === 'boot') return;
+  var t = s.today, have = Engine.stockQty(s.stock, 'kopi') >= 1, done = !!t.ngopi;
+  App.modal({ title: 'Energi ' + Math.round(s.energy) + '%', stack: true,
+    html: '<p class="dim small">Masak −2 per masakan, melayani −0,4 per pelanggan, ke pasar −5 (motor −3), keliling −9. Karyawan yang masak atau melayani tidak memakai energimu. Tidur +75, tutup lebih awal lebih segar.</p>' +
+      (done ? '<p>Sudah ngopi hari ini.</p>' : have ? '' : '<p class="warn">Belum ada kopi sachet. Belinya di supermarket.</p>'),
+    buttons: [{ label: 'Ngopi dulu', sub: ' (+' + App.NGOPI + ' energi, 1 sachet)', disabled: done || !have || s.energy >= 100, fn: function () {
+      Engine.takeStock(s.stock, 'kopi', 1); t.ngopi = 1; s.energy = Math.min(100, s.energy + App.NGOPI); App.sfx('ok'); App.toast('Kopi hitam panas. Energi +' + App.NGOPI + '.', 'good'); App.save(); App.render();
+    } }, { label: 'Tutup', cls: 'd' }] });
 };
 // exactly what a level-up opened (upgrades, staff), instead of "check your phone, maybe something is new"
 App.unlockHtml = function (from, to) {
@@ -4479,7 +4494,7 @@ App.hud = function () {
   return '<header class="hud">' +
     '<div class="h-time"><b id="hud-clock">' + Engine.clock(s.clock) + '</b><span>' + Engine.dowName(s.day) + ', ' + date + ' · hari ' + s.day + '</span></div>' +
     '<div class="h-rep"><span class="h-cap">Reputasi warteg</span><div class="stars" title="' + st + ' bintang">' + stars + '</div></div>' +
-    '<div class="h-en"><span class="h-cap">Energi <b id="hud-en-n">' + Math.round(s.energy) + '%</b></span><div class="meter"><div class="' + (s.energy < 20 ? 'low' : s.energy < 60 ? 'tired' : '') + '" id="hud-en-b" style="width:' + s.energy + '%"></div></div></div>' +
+    '<div class="h-en" data-act="hud.energy"><span class="h-cap">Energi <b id="hud-en-n">' + Math.round(s.energy) + '%</b></span><div class="meter"><div class="' + (s.energy < 20 ? 'low' : s.energy < 60 ? 'tired' : '') + '" id="hud-en-b" style="width:' + s.energy + '%"></div></div></div>' +
     '<div class="h-right"><b class="h-cash' + (s.cash < 0 ? ' neg' : '') + '" id="hud-cash">' + App.rp(s.cash) + '</b>' +
     '<div class="h-lvl" data-act="lvl.next"><i>' + s.level + '</i><span><span class="h-cap">' + Engine.stageName(s.level) + (s.level >= Engine.MAX_LEVEL && s.juragan ? ' · ★' + s.juragan : '') + '</span><div class="meter thin"><div class="xp" style="width:' + xpPct + '%"></div></div></span>' +
     '<button class="tasks" data-act="phone.open" data-arg="jurnal:tugas">Tugas ' + done + '/' + s.missions.length + '</button></div></div></header>';
@@ -5286,7 +5301,7 @@ App.sleepNow = function () {
   var s = App.state;
   var before = s.energy;
   s.energy = Engine.sleepEnergy(s.energy, s.clock, s.today.libur || s.today.rest);
-  var rest = App.restBonus();   // the earlier the warteg closed (and the less work after it), the better the night
+  var rest = App.restBonus() + (App.up('kasur') && !(s.today.libur || s.today.rest) ? 10 : 0);   // the earlier the warteg closed (and the less work after it), the better the night; a foam mattress +10
   if (rest) s.energy = Math.min(100, s.energy + rest);
   s.sleepNote = { from: Math.round(before), to: s.energy, late: s.clock > 21 * 60, off: !!(s.today.libur || s.today.rest), rest: rest };
   s.day++;
@@ -5457,7 +5472,7 @@ App.cookBatch = function (id, mini, opts) {
   cur.quality = fresh0 > 0 ? Engine.mergeQuality(cur.quality, fresh0, q, n) : q; delete cur.anget; cur.q += n; cur.t = s.clock;   // t = when it last came off the stove (drives steam / 'mulai dingin')
   App.ui.fryUntil = Date.now() + 1400;
   s.today.batches++; s.today.cooked[id] = (s.today.cooked[id] || 0) + (opts.half ? 0.5 : 1);
-  if (!opts.byStaff) App.useEnergy(opts.half ? 1 : 2);
+  if (!opts.byStaff) App.useEnergy((opts.half ? 1 : 2) * (App.perk('kuat') ? 0.85 : 1));
   if (!opts.inService) s.clock += App.cookMins(dish, { half: opts.half });
   return q;
 };
@@ -6076,7 +6091,7 @@ App.finishServe = function (c, score, total, res, by) {
   if (c.order.sambal === 2 && score.sambalOk) s.stats.pedas++;
   Engine.applyRep(s.rep, Engine.repDelta(s.rep, { sat: sat, perfect: score.perfect, missing: score.missing, wrong: score.wrong, sambalOk: score.sambalOk, avgQ: score.avgQ, waitFrac: score.waitFrac }));
   if (!App.dutyOn('rizky', 'bersih')) s.clean = Math.max(0, s.clean - (s.flags.lilisBantu ? 0.3 : 0.5) * (App.up('wastafel') ? 0.6 : 1) * (s.flags.proyekSampah ? 0.7 : 1));   // bins in the street: less mess   // with Rizky on cleaning duty the place stays as it is
-  if (!by) App.useEnergy(0.4);
+  if (!by) App.useEnergy(App.perk('kuat') ? 0.34 : 0.4);
   if (c.npc) {
     var n = s.npcs[c.npc]; n.visits++; n.lastDay = s.day;
     if (c.bday && n.bdayDone !== s.day) { n.bdayDone = s.day; App.addRel(c.npc, 5); App.toast('Kamu ingat ulang tahun ' + App.esc(c.name) + '. Dia tersenyum lebar.', 'good'); }
